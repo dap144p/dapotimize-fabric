@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "dapotimize-refmap.json",
   "client": [
-    "ParticleManagerMixin"
+    "ParticleManagerMixin",
+    "BlockEntityRenderDispatcherMixin"
   ],
   "injectors": {
     "defaultRequire": 1

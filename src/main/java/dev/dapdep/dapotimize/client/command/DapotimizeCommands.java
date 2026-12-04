@@ -6,6 +6,7 @@ import dev.dapdep.dapotimize.core.ConfigManager;
 import dev.dapdep.dapotimize.core.OptimizationProfile;
 import dev.dapdep.dapotimize.core.PerformanceMonitor;
 import dev.dapdep.dapotimize.core.ProfileManager;
+import dev.dapdep.dapotimize.modules.blockentity.BlockEntityOptimizer;
 import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
 import dev.dapdep.dapotimize.modules.memory.MemoryOptimizer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
@@ -57,9 +58,10 @@ public final class DapotimizeCommands {
     }
 
     private static int status() {
-        feedback("Dapotimize 0.1.0-alpha.2 | Profile: " + ConfigManager.get().activeProfile);
+        feedback("Dapotimize 0.1.0-alpha.3 | Profile: " + ConfigManager.get().activeProfile);
         feedback("Client tick: " + PerformanceMonitor.tickSummary());
         feedback("World render phase: " + PerformanceMonitor.worldRenderSummary());
+        feedback("Low-end block entities culled: " + BlockEntityOptimizer.culledThisSession());
         feedback("Heap: " + MemoryOptimizer.heapSummary());
         feedback("Compatibility: " + CompatibilityLayer.summary());
         return 1;

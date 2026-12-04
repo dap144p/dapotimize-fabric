@@ -1,14 +1,14 @@
 package dev.dapdep.dapotimize.core;
 
 public enum OptimizationSubsystem {
-    RENDERING("rendering", "Rendering Optimizer", "Graphics mode, clouds, shadows, and render-related settings."),
-    WORLD("world", "World Optimizer", "Biome blending and world view-distance settings."),
-    ENTITY("entity", "Entity Optimizer", "Vanilla entity render-distance scaling."),
-    MEMORY("memory", "Memory Optimizer", "Low-overhead heap usage diagnostics; no forced garbage collection."),
-    PARTICLE("particle", "Particle Optimizer", "Vanilla particle mode and a per-tick particle spawn budget."),
-    TICK("tick", "Tick Optimizer", "Simulation-distance profile and client tick-time diagnostics."),
-    LOADING("loading", "Loading Optimizer", "View-distance profile and startup/world transition diagnostics."),
-    COMPATIBILITY("compatibility", "Compatibility Layer", "Detection of common rendering and optimization mods.");
+    RENDERING("rendering", "Rendering Optimizer", "Graphics mode, clouds, shadows, entity rendering distance, and low-end block-entity culling."),
+    WORLD("world", "World Optimizer", "Biome blending and vanilla chunk visibility/view-distance controls."),
+    ENTITY("entity", "Entity Optimizer", "Vanilla entity render-distance scaling; entity simulation remains server-authoritative."),
+    MEMORY("memory", "Memory Optimizer", "Fixed-size performance samples and observational heap diagnostics; no forced garbage collection."),
+    PARTICLE("particle", "Particle Optimizer", "Vanilla particle mode and a bounded per-client-tick particle spawn budget."),
+    TICK("tick", "Tick Optimizer", "Simulation-distance profile and client tick-time diagnostics without skipping gameplay ticks."),
+    LOADING("loading", "Loading Optimizer", "View-distance profile and startup/world-transition diagnostics."),
+    COMPATIBILITY("compatibility", "Compatibility Layer", "Detection/reporting of common rendering and optimization mods; no invasive compatibility patches.");
 
     private final String id;
     private final String displayName;
