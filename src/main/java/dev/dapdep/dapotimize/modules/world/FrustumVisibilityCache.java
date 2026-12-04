@@ -37,14 +37,19 @@ public final class FrustumVisibilityCache {
     public static void beginFrame() {
         advanceGeneration();
         currentFrustum = null;
-        renderThread = Thread.currentThread();
         frameQueries = 0;
         frameHits = 0;
         frameActive = isEligible() && !disabledForLowHitRate;
+        renderThread = frameActive ? Thread.currentThread() : null;
     }
 
     public static void endFrame() {
-        if (!frameActive || Thread.currentThread() != renderThread) {
+        if (renderThread == null || Thread.currentThread() != renderThread) {
+            return;
+        }
+        if (!frameActive) {
+            renderThread = null;
+            currentFrustum = null;
             return;
         }
 
