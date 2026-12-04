@@ -11,9 +11,6 @@ public final class Dapotimize implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info(
-            "Dapotimize initialized with {} optimization subsystems registered for development.",
-            OptimizationRegistry.all().size()
-        );
+        LOGGER.info("Dapotimize loaded with {} registered optimization subsystems.", OptimizationRegistry.all().size());
     }
 }

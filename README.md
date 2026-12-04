@@ -1,39 +1,46 @@
 # Dapotimize
 
-Dapotimize is a client-side performance optimization mod for Minecraft Java Edition, built on Fabric.
+Dapotimize is a client-side Minecraft performance utility mod for Fabric. Its first target is Minecraft 1.21.8.
 
-The project focuses on improving frame-time stability, reducing avoidable CPU/GPU work, controlling memory overhead, and keeping normal gameplay and visual behavior intact.
+The Alpha branch focuses on configurable vanilla performance profiles, a bounded particle spawn budget, and lightweight diagnostics. It deliberately avoids replacing Minecraft's world simulation or forcing garbage collection.
 
-## Project status
+## Alpha 0.1.0-alpha.2
 
-**Development baseline:** Minecraft 1.21.8  
-**Runtime:** Fabric Loader  
-**Java:** 21  
-**Mod ID:** `dapotimize`
+### Implemented
 
-The initial commit establishes the Fabric project, subsystem registry, documentation, and automated build workflow. The optimization systems below are currently registered as development areas; their performance-changing implementations are not enabled yet. Each implementation will be added and validated independently to avoid regressions or unverified performance claims.
+| Subsystem | Alpha functionality |
+| --- | --- |
+| Rendering Optimizer | Applies graphics mode, cloud mode, and entity-shadow profile settings. |
+| World Optimizer | Controls biome-blend radius. |
+| Entity Optimizer | Controls vanilla entity-distance scaling. |
+| Memory Optimizer | Reports JVM heap use without calling `System.gc()`. |
+| Particle Optimizer | Applies vanilla particle mode and enforces a per-client-tick particle spawn budget. |
+| Tick Optimizer | Controls simulation distance and records client tick duration. |
+| Loading Optimizer | Controls view distance and records startup/world-transition diagnostics. |
+| Compatibility Layer | Detects common Fabric performance and rendering mods for compatibility reporting. |
 
-## Optimization systems
+### Profiles
 
-| Subsystem | Scope | Initial status |
-| --- | --- | --- |
-| Rendering Optimizer | World, chunk, entity, block, and UI rendering | Planned |
-| World Optimizer | Chunk processing, visibility, lighting, and block updates | Planned |
-| Entity Optimizer | Entity processing, AI, collision, and ticking | Planned |
-| Memory Optimizer | Memory allocation, cache lifecycle, and garbage-collection pressure | Planned |
-| Particle Optimizer | Particle and visual-effect processing | Planned |
-| Tick Optimizer | Client-side game-tick work and scheduling | Planned |
-| Loading Optimizer | Startup, resource loading, and chunk loading | Planned |
-| Compatibility Layer | Safe integration with other Fabric mods | Planned |
+- **Balanced:** moderate reductions to render distance, biome blending, entity distance, particles, and cloud/shadow cost.
+- **Low End:** lower view/simulation distance, minimal particles, reduced entity distance, and clouds off.
+- **Visual:** restores higher visual settings while retaining a generous particle budget.
+- **Off:** restores the video-option snapshot captured before Dapotimize first applied a profile.
 
-## Compatibility policy
+The default profile is **Balanced**. The original video settings are saved in `config/dapotimize.json` so they can be restored with the Off profile.
 
-- Minecraft 1.21.8 is the initial supported game version.
-- Additional Minecraft 1.21.x versions will be enabled only after their mappings, APIs, and runtime behavior are checked.
-- Prefer public Fabric APIs where they provide the required hooks.
-- Use mixins only when necessary, with narrow targets and explicit compatibility checks.
-- Preserve normal gameplay and visual features unless an option explicitly says otherwise.
-- Measure average FPS, 1% lows, frame-time variance, memory use, and CPU overhead before accepting an optimization.
+## In-game commands
+
+```
+/dapotimize
+/dapotimize status
+/dapotimize profile balanced
+/dapotimize profile low_end
+/dapotimize profile visual
+/dapotimize profile off
+/dapotimize reload
+```
+
+The status command reports client tick timings, world-render-phase timings, JVM heap use, and detected compatibility mods. World-render timings are not whole-frame timings and must not be interpreted as FPS.
 
 ## Build
 
@@ -41,15 +48,11 @@ Requirements:
 - JDK 21
 - Gradle 9.0.0
 
-The mod is compiled for Java 21 so it can run on the Java version required by Minecraft 1.21.8.
-
-Build locally:
-
 ```bash
 gradle build
 ```
 
-The remapped mod JAR is generated in `build/libs/` using this filename pattern:
+The remapped mod JAR uses this filename pattern:
 
 ```
 dapotimize-fabric-[build-version]-[game-version].jar
@@ -58,23 +61,21 @@ dapotimize-fabric-[build-version]-[game-version].jar
 Example:
 
 ```
-dapotimize-fabric-0.1.0-alpha.1-1.21.8.jar
+dapotimize-fabric-0.1.0-alpha.2-1.21.8.jar
 ```
 
-GitHub Actions runs the same Gradle build on pushes and pull requests and uploads the remapped mod JAR as a workflow artifact.
+GitHub Actions builds the mod on pushes and pull requests and uploads the JAR as a workflow artifact.
 
-## Development
+## Compatibility and limitations
 
-Subsystem implementations belong under:
+- The current supported baseline is Minecraft 1.21.8, Fabric Loader, and Java 21.
+- Profiles modify ordinary Minecraft video options. They do not rewrite entity AI, collision, lighting propagation, block updates, or server tick logic.
+- The particle budget limits newly added client particles per client tick; it does not delete existing particles.
+- Heap reporting is observational only. Dapotimize does not force garbage collection or attempt to manage the JVM heap.
+- The compatibility scan reports known mods. It is not a guarantee of compatibility with every mod combination.
+- Additional 1.21.x game versions require separate dependency, mapping, and runtime validation.
+- Performance gains must be measured on target hardware. No FPS increase is claimed without repeatable testing.
 
-```
-src/main/java/dev/dapdep/dapotimize/modules/
-```
+## Development structure
 
-Shared subsystem metadata and registration live under:
-
-```
-src/main/java/dev/dapdep/dapotimize/core/
-```
-
-Every change should include a changelog entry describing what was added, changed, or removed, along with its build and Minecraft version.
+Subsystem code is organized under `src/main/java/dev/dapdep/dapotimize/modules/`. Shared configuration, profiles, and diagnostics live under `core/`.

@@ -1,0 +1,46 @@
+package dev.dapdep.dapotimize.modules.compatibility;
+
+import dev.dapdep.dapotimize.Dapotimize;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class CompatibilityLayer {
+    private static final List<String> KNOWN_MODS = List.of(
+        "sodium",
+        "iris",
+        "immediatelyfast",
+        "lithium",
+        "ferritecore",
+        "modernfix",
+        "entityculling",
+        "moreculling",
+        "dynamic_fps"
+    );
+
+    private static List<String> detectedMods = List.of();
+
+    private CompatibilityLayer() {
+    }
+
+    public static void initialize() {
+        FabricLoader loader = FabricLoader.getInstance();
+        List<String> detected = new ArrayList<>();
+        for (String modId : KNOWN_MODS) {
+            if (loader.isModLoaded(modId)) {
+                detected.add(modId);
+            }
+        }
+        detectedMods = List.copyOf(detected);
+        Dapotimize.LOGGER.info("Compatibility scan complete: {}", summary());
+    }
+
+    public static String summary() {
+        return detectedMods.isEmpty() ? "no known optimization mods detected" : String.join(", ", detectedMods);
+    }
+
+    public static List<String> detectedMods() {
+        return detectedMods;
+    }
+}
