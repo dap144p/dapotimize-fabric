@@ -45,9 +45,6 @@ public final class FrustumVisibilityCache {
 
     public static void endFrame() {
         if (!frameActive || Thread.currentThread() != renderThread) {
-            frameActive = false;
-            renderThread = null;
-            currentFrustum = null;
             return;
         }
 
@@ -56,6 +53,7 @@ public final class FrustumVisibilityCache {
                 lowHitRateFrames++;
                 if (lowHitRateFrames >= LOW_HIT_RATE_FRAMES_TO_DISABLE) {
                     disabledForLowHitRate = true;
+                    clearEntries();
                 }
             } else {
                 lowHitRateFrames = 0;
@@ -121,7 +119,8 @@ public final class FrustumVisibilityCache {
     }
 
     public static void reset() {
-        advanceGeneration();
+        clearEntries();
+        generation = 1;
         currentFrustum = null;
         renderThread = null;
         frameActive = false;
@@ -176,6 +175,11 @@ public final class FrustumVisibilityCache {
         int hash = System.identityHashCode(box);
         hash ^= hash >>> 16;
         return hash & TABLE_MASK;
+    }
+
+    private static void clearEntries() {
+        Arrays.fill(BOX_KEYS, null);
+        Arrays.fill(SLOT_GENERATIONS, 0);
     }
 
     private static void advanceGeneration() {
