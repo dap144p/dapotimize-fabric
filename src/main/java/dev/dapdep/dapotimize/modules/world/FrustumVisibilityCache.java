@@ -16,7 +16,12 @@ public final class FrustumVisibilityCache {
     private static final int LOW_HIT_RATE_PERCENT = 1;
     private static final int LOW_HIT_RATE_FRAMES_TO_DISABLE = 5;
 
-    private static final Box[] BOX_KEYS = new Box[TABLE_SIZE];
+    private static final double[] MIN_X = new double[TABLE_SIZE];
+    private static final double[] MIN_Y = new double[TABLE_SIZE];
+    private static final double[] MIN_Z = new double[TABLE_SIZE];
+    private static final double[] MAX_X = new double[TABLE_SIZE];
+    private static final double[] MAX_Y = new double[TABLE_SIZE];
+    private static final double[] MAX_Z = new double[TABLE_SIZE];
     private static final boolean[] VISIBILITY_RESULTS = new boolean[TABLE_SIZE];
     private static final int[] SLOT_GENERATIONS = new int[TABLE_SIZE];
 
@@ -97,8 +102,7 @@ public final class FrustumVisibilityCache {
             if (SLOT_GENERATIONS[index] != generation) {
                 return -1;
             }
-            Box cachedBox = BOX_KEYS[index];
-            if (cachedBox != null && sameBounds(cachedBox, box)) {
+            if (sameBounds(index, box)) {
                 frameHits++;
                 totalHits++;
                 return VISIBILITY_RESULTS[index] ? 1 : 0;
@@ -118,11 +122,14 @@ public final class FrustumVisibilityCache {
         int slot = firstSlot(box);
         for (int probe = 0; probe < MAX_PROBES; probe++) {
             int index = (slot + probe) & TABLE_MASK;
-            Box cachedBox = BOX_KEYS[index];
-            if (SLOT_GENERATIONS[index] != generation
-                || (cachedBox != null && sameBounds(cachedBox, box))) {
+            if (SLOT_GENERATIONS[index] != generation || sameBounds(index, box)) {
                 SLOT_GENERATIONS[index] = generation;
-                BOX_KEYS[index] = box;
+                MIN_X[index] = box.minX;
+                MIN_Y[index] = box.minY;
+                MIN_Z[index] = box.minZ;
+                MAX_X[index] = box.maxX;
+                MAX_Y[index] = box.maxY;
+                MAX_Z[index] = box.maxZ;
                 VISIBILITY_RESULTS[index] = visible;
                 return;
             }
@@ -189,13 +196,13 @@ public final class FrustumVisibilityCache {
         }
     }
 
-    private static boolean sameBounds(Box first, Box second) {
-        return Double.doubleToLongBits(first.minX) == Double.doubleToLongBits(second.minX)
-            && Double.doubleToLongBits(first.minY) == Double.doubleToLongBits(second.minY)
-            && Double.doubleToLongBits(first.minZ) == Double.doubleToLongBits(second.minZ)
-            && Double.doubleToLongBits(first.maxX) == Double.doubleToLongBits(second.maxX)
-            && Double.doubleToLongBits(first.maxY) == Double.doubleToLongBits(second.maxY)
-            && Double.doubleToLongBits(first.maxZ) == Double.doubleToLongBits(second.maxZ);
+    private static boolean sameBounds(int slot, Box box) {
+        return Double.doubleToLongBits(MIN_X[slot]) == Double.doubleToLongBits(box.minX)
+            && Double.doubleToLongBits(MIN_Y[slot]) == Double.doubleToLongBits(box.minY)
+            && Double.doubleToLongBits(MIN_Z[slot]) == Double.doubleToLongBits(box.minZ)
+            && Double.doubleToLongBits(MAX_X[slot]) == Double.doubleToLongBits(box.maxX)
+            && Double.doubleToLongBits(MAX_Y[slot]) == Double.doubleToLongBits(box.maxY)
+            && Double.doubleToLongBits(MAX_Z[slot]) == Double.doubleToLongBits(box.maxZ);
     }
 
     private static int firstSlot(Box box) {
@@ -211,7 +218,6 @@ public final class FrustumVisibilityCache {
     }
 
     private static void clearEntries() {
-        Arrays.fill(BOX_KEYS, null);
         Arrays.fill(SLOT_GENERATIONS, 0);
     }
 

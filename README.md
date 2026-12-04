@@ -6,7 +6,7 @@ The project focuses on independent client optimizations, compatibility, and perf
 
 **Dapotimize does not change options.txt or Minecraft video/game options.** Render distance, simulation distance, graphics, clouds, shadows, biome blending, entity distance, and vanilla particle mode stay under the player's control. Low End and Stress Test presets should be maintained externally, for example as separate MJ Launcher options.txt files.
 
-## Alpha 0.1.0-alpha.10
+## Alpha 0.1.0-alpha.11
 
 ### Active optimization modules
 
@@ -15,7 +15,7 @@ The project focuses on independent client optimizations, compatibility, and perf
 | Rendering Optimizer | Configurable block-entity visual culling (enabled by default, 40-block default distance). Block entities continue to exist, update, and synchronize normally. |
 | World Optimizer | Uses a bounded same-frame cache for repeated vanilla frustum checks with exactly equal bounding-box coordinates, plus exact-input reuse for repeated sky-color queries in the same render frame. |
 | Entity Optimizer | Optional, conservative occlusion culling for non-player living entities fully hidden behind opaque full-cube blocks. It is off by default and uses a bounded per-tick query budget. |
-| Memory Optimizer | Reports JVM heap use and uses fixed-size timing buffers without allocating a new sort array for each status query. |
+| Memory Optimizer | Uses fixed-size timing buffers and primitive-coordinate visibility-cache entries; reports JVM heap use without forced garbage collection. |
 | Particle Optimizer | Enforces a bounded client particle-spawn budget per tick without changing the vanilla particle-mode option. |
 | Compatibility Layer | Detects known rendering/performance mods and bypasses the frustum cache when a known renderer/culling conflict is present. |
 
@@ -27,20 +27,20 @@ Tick and Loading modules remain reserved for future internal optimizations. Enti
 | --- | --- | --- |
 | 1. Rendering | Distant block-entity visual culling, cached vanilla frustum checks, and exact-input sky-color result reuse within a render frame. | No replacement renderer or GPU backend. |
 | 2. Chunk Rendering | Player-selected render distance and vanilla chunk meshing/upload scheduling are retained. | Dapotimize does not change chunk-distance options. |
-| 3. Chunk Culling | Bounded same-frame cache for repeated vanilla frustum checks. | Vanilla section-occlusion graph and Frustum.isVisible remain authoritative on cache misses and bypass paths. |
+| 3. Chunk Culling | Bounded same-frame cache for repeated vanilla frustum checks, with six primitive coordinates per cache entry. | Vanilla section-occlusion graph and Frustum.isVisible remain authoritative on cache misses and bypass paths. |
 | 4. Entity Rendering | Optional conservative occlusion culling for non-player living entities completely hidden behind opaque full cubes. | No entity distance scaling, tick suppression, or player culling. |
 | 5. Entity Ticking | No custom entity-tick changes. | AI, collision, and authoritative entity ticking remain vanilla/server controlled. |
 | 6. Block Entity | Client visuals beyond the configured distance (40 blocks by default) are culled when the option is enabled. | Block entities still exist, update, and synchronize normally. |
 | 7. Lighting Engine | Vanilla lighting propagation is preserved. | The lighting engine is not replaced or throttled. |
 | 8. Particle Rendering | New client particle spawns are limited by a configurable per-tick budget. | Existing particles are not forcibly deleted, and the vanilla particle-mode option is untouched. |
-| 9. Memory Management | Fixed-size performance samples and observational heap reporting. | No forced GC, unsafe object pooling, or claim of lower total heap use. |
+| 9. Memory Management | Fixed-size performance samples, primitive-coordinate cache entries that do not retain Box objects, and observational heap reporting. | No forced GC, unsafe object pooling, or claim of lower total heap use. |
 | 10. Game Logic | Client tick timing diagnostics only. | Block updates, collision, simulation distance, and server game logic are not skipped or rewritten. |
 | 11. UI Rendering | UI remains vanilla and is included in the overall client render workload. | No HUD elements or chat updates are suppressed. |
 | 12. Networking | No custom packet behavior. | Packets are not dropped, delayed, or rewritten; server networking remains authoritative. |
 
 ### Chunk visibility cache
 
-The visibility cache keys bounding boxes by their exact six coordinates, so distinct Box instances with identical bounds can reuse a result. It is frame-scoped, limited to a fixed 1024-entry table with at most eight probes per lookup/insert, and invalidated when the Frustum changes position, coverage offset, or projection matrices. It runs only on the render thread and activates automatically when no known incompatible renderer/culling mod is detected. It automatically disables after five consecutive frames with at least 256 checks per frame and less than a 1% cache-hit rate.
+The visibility cache keys bounding boxes by their exact six coordinates, so distinct Box instances with identical bounds can reuse a result. It stores those six coordinates as primitive values rather than retaining Box references. It is frame-scoped, limited to a fixed 1024-entry table with at most eight probes per lookup/insert, and invalidated when the Frustum changes position, coverage offset, or projection matrices. It runs only on the render thread and activates automatically when no known incompatible renderer/culling mod is detected. It automatically disables after five consecutive frames with at least 256 checks per frame and less than a 1% cache-hit rate.
 
 The cache is bypassed when Sodium, Iris, ImmediatelyFast, EntityCulling, MoreCulling, Canvas, VulkanMod, or OptiFabric is detected. The ordinary Minecraft frustum test remains authoritative on cache misses and whenever the cache is bypassed. This optimization only avoids repeated checks of exactly equal Box bounds; it does not change section visibility, occlusion data, or guarantee a measurable FPS gain.
 
@@ -91,7 +91,7 @@ The remapped mod JAR uses this filename pattern:
 
 Example:
 
-    dapotimize-fabric-0.1.0-alpha.10-1.21.8.jar
+    dapotimize-fabric-0.1.0-alpha.11-1.21.8.jar
 
 GitHub Actions builds the mod on pushes to main and pull requests, then uploads the remapped JAR as a workflow artifact.
 

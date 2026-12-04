@@ -2,9 +2,9 @@ package dev.dapdep.dapotimize.core;
 
 public enum OptimizationSubsystem {
     RENDERING("rendering", "Rendering Optimizer", "Configurable visual distance culling for block entities; vanilla graphics and entity-distance options are untouched."),
-    WORLD("world", "World Optimizer", "Bounded same-frame vanilla Frustum cache and exact-input sky-color reuse, with compatibility bypasses."),
+    WORLD("world", "World Optimizer", "Bounded same-frame primitive-coordinate vanilla Frustum cache and exact-input sky-color reuse, with compatibility bypasses."),
     ENTITY("entity", "Entity Optimizer", "Conservative opaque-block occlusion culling for non-player living entities, using fixed-size caching and a bounded per-tick raycast budget."),
-    MEMORY("memory", "Memory Optimizer", "Fixed-size performance samples and observational heap diagnostics; no forced garbage collection."),
+    MEMORY("memory", "Memory Optimizer", "Fixed-size performance samples, primitive-coordinate visibility-cache storage, and observational heap diagnostics; no forced garbage collection."),
     PARTICLE("particle", "Particle Optimizer", "Bounded per-client-tick particle spawn budget without changing the vanilla particle-mode option."),
     TICK("tick", "Tick Optimizer", "Client tick-time diagnostics; game ticks and simulation-distance settings are not modified."),
     LOADING("loading", "Loading Optimizer", "No automatic render-distance changes; chunk-loading optimizations remain under development."),
