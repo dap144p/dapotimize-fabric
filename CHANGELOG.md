@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.0-alpha.10 — Minecraft 1.21.8
+
+### Added
+- Added opt-in entity occlusion culling for non-player living entities.
+- Added a fixed 512-slot entity visibility cache with world identity, camera position, and entity bounds validation.
+- Added a bounded per-client-tick raycast budget and entity culling diagnostics.
+- Added Mod Menu controls for entity culling, maximum check distance, and per-tick check budget.
+
+### Changed
+- Entity occlusion checks sample seven points on the entity bounds and skip rendering only when every ray is blocked by an opaque full-cube block.
+- Uncertain visibility, exhausted query budget, nearby entities, and entities outside the configured range fail open and render normally.
+- Entity occlusion culling defaults to OFF; the default budget is two new checks per client tick and the default maximum distance is 48 blocks.
+- Entity culling bypasses when the separate Entity Culling mod is detected.
+- Updated the build and in-game status version to 0.1.0-alpha.10.
+
+### Removed
+- No entity ticking, player rendering, vanilla entity-distance options, gameplay behavior, or networking were removed.
+
+### Compatibility
+- Only non-player living-entity render calls can be skipped; entity AI, movement, collision, updates, and server state continue normally.
+- Glass and other non-opaque blocks do not qualify as occluders.
+- The query budget is deliberately small for low-end devices. No FPS improvement is claimed without runtime measurements on target hardware.
+
 ## 0.1.0-alpha.9 — Minecraft 1.21.8
 
 ### Added

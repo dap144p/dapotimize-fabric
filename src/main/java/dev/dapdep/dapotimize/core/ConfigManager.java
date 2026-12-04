@@ -39,6 +39,15 @@ public final class ConfigManager {
                 if (!stored.has("blockEntityRenderDistance")) {
                     config.blockEntityRenderDistance = defaults.blockEntityRenderDistance;
                 }
+                if (!stored.has("entityOcclusionCullingEnabled")) {
+                    config.entityOcclusionCullingEnabled = defaults.entityOcclusionCullingEnabled;
+                }
+                if (!stored.has("entityOcclusionMaxDistance")) {
+                    config.entityOcclusionMaxDistance = defaults.entityOcclusionMaxDistance;
+                }
+                if (!stored.has("entityOcclusionChecksPerTick")) {
+                    config.entityOcclusionChecksPerTick = defaults.entityOcclusionChecksPerTick;
+                }
                 if (!stored.has("frustumCacheEnabled")) {
                     config.frustumCacheEnabled = defaults.frustumCacheEnabled;
                 }
@@ -85,6 +94,8 @@ public final class ConfigManager {
 
     private static void normalize() {
         config.blockEntityRenderDistance = Math.max(16, Math.min(config.blockEntityRenderDistance, 128));
+        config.entityOcclusionMaxDistance = Math.max(16, Math.min(config.entityOcclusionMaxDistance, 64));
+        config.entityOcclusionChecksPerTick = Math.max(1, Math.min(config.entityOcclusionChecksPerTick, 8));
         config.particleBudgetPerTick = Math.max(0, Math.min(config.particleBudgetPerTick, 5000));
     }
 }

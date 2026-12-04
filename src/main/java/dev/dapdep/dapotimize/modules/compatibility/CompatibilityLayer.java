@@ -68,6 +68,10 @@ public final class CompatibilityLayer {
         return !detectedMods.contains("polytone");
     }
 
+    public static boolean canUseEntityOcclusionCulling() {
+        return !detectedMods.contains("entityculling");
+    }
+
     public static List<String> detectedMods() {
         return detectedMods;
     }
