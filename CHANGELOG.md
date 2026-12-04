@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.0-alpha.5 — Minecraft 1.21.8
+
+### Added
+- Bounded same-frame cache for repeated vanilla `Frustum.isVisible(Box)` checks using exact bounding-box object identity.
+- Cache invalidation when the active Frustum changes instance, position, or projection matrices.
+- Fixed-size 1024-entry cache table with bounded probing and render-thread-only access.
+- Automatic cache disable after five qualifying frames with a cache-hit rate below 1%.
+- Chunk visibility cache status and hit-rate reporting in `/dapotimize status`.
+
+### Changed
+- The visibility cache is restricted to the Low End profile.
+- The cache is bypassed when Sodium, Iris, ImmediatelyFast, EntityCulling, MoreCulling, Canvas, VulkanMod, or OptiFabric is detected.
+- Preserved vanilla frustum evaluation on cache misses and all bypass paths.
+- Reset cache state when changing or restoring optimization profiles.
+- Expanded compatibility detection and updated the World Optimizer subsystem description.
+- Updated the build version to `0.1.0-alpha.5`.
+
+### Removed
+- No vanilla visibility results, chunk sections, block entities, gameplay ticks, packets, or player settings are removed.
+
 ## 0.1.0-alpha.4 — Minecraft 1.21.8
 
 ### Added
