@@ -6,6 +6,7 @@ import dev.dapdep.dapotimize.modules.loading.LoadingOptimizer;
 import dev.dapdep.dapotimize.modules.particle.ParticleOptimizer;
 import dev.dapdep.dapotimize.modules.rendering.RenderingOptimizer;
 import dev.dapdep.dapotimize.modules.tick.TickOptimizer;
+import dev.dapdep.dapotimize.modules.world.FrustumVisibilityCache;
 import dev.dapdep.dapotimize.modules.world.WorldOptimizer;
 import net.minecraft.client.MinecraftClient;
 
@@ -34,6 +35,7 @@ public final class ProfileManager {
         DapotimizeConfig config = ConfigManager.get();
         config.activeProfile = profile.id();
         config.particleBudgetPerTick = profile.particleBudgetPerTick();
+        FrustumVisibilityCache.reset();
         client.options.write();
         ConfigManager.save();
 
@@ -51,6 +53,7 @@ public final class ProfileManager {
     public static void restoreOriginal(MinecraftClient client) {
         DapotimizeConfig config = ConfigManager.get();
         LoadingOptimizer.resetAdaptiveController();
+        FrustumVisibilityCache.reset();
         if (config.originalOptions != null) {
             config.originalOptions.restore(client.options);
             client.options.write();
