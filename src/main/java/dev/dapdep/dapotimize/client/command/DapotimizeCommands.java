@@ -61,7 +61,7 @@ public final class DapotimizeCommands {
 
     private static int status() {
         MinecraftClient client = MinecraftClient.getInstance();
-        feedback("Dapotimize 0.1.0-alpha.5 | Profile: " + ConfigManager.get().activeProfile);
+        feedback("Dapotimize 0.1.0-alpha.6 | Profile: " + ConfigManager.get().activeProfile);
         feedback("Client tick: " + PerformanceMonitor.tickSummary());
         feedback("World render phase: " + PerformanceMonitor.worldRenderSummary());
         feedback(LoadingOptimizer.adaptiveStatus(client.options));
