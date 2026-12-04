@@ -144,8 +144,8 @@ public final class FrustumVisibilityCache {
         if (!CompatibilityLayer.canUseVanillaFrustumCache()) {
             return "Chunk visibility cache: bypassed (third-party renderer/culling mod detected).";
         }
-        if (!"low_end".equalsIgnoreCase(ConfigManager.get().activeProfile)) {
-            return "Chunk visibility cache: inactive (Low End profile only).";
+        if (!isCacheProfile()) {
+            return "Chunk visibility cache: inactive (Low End or Stress Test profile only).";
         }
         if (disabledForLowHitRate) {
             return String.format(
@@ -168,8 +168,13 @@ public final class FrustumVisibilityCache {
     }
 
     private static boolean isEligible() {
-        return "low_end".equalsIgnoreCase(ConfigManager.get().activeProfile)
-            && CompatibilityLayer.canUseVanillaFrustumCache();
+        return isCacheProfile() && CompatibilityLayer.canUseVanillaFrustumCache();
+    }
+
+    private static boolean isCacheProfile() {
+        String profile = ConfigManager.get().activeProfile;
+        return "low_end".equalsIgnoreCase(profile)
+            || "stress_test".equalsIgnoreCase(profile);
     }
 
     private static void selectFrustum(Frustum frustum) {

@@ -44,6 +44,18 @@ public enum OptimizationProfile {
         GraphicsMode.FANCY,
         true,
         2000
+    ),
+    STRESS_TEST(
+        "stress_test",
+        12,
+        8,
+        5,
+        1.5,
+        ParticlesMode.ALL,
+        CloudRenderMode.FANCY,
+        GraphicsMode.FANCY,
+        true,
+        2500
     );
 
     private final String id;
@@ -135,6 +147,6 @@ public enum OptimizationProfile {
     }
 
     public static List<String> commandNames() {
-        return List.of("balanced", "low_end", "visual", "off");
+        return List.of("balanced", "low_end", "visual", "stress_test", "off");
     }
 }

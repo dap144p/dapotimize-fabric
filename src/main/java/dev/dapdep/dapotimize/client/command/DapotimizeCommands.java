@@ -44,7 +44,7 @@ public final class DapotimizeCommands {
     private static int setProfile(String name) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!ProfileManager.apply(client, name)) {
-            feedback("Unknown profile. Use balanced, low_end, visual, or off.");
+            feedback("Unknown profile. Use balanced, low_end, visual, stress_test, or off.");
             return 0;
         }
         feedback("Profile set to " + ConfigManager.get().activeProfile + ".");
@@ -61,7 +61,7 @@ public final class DapotimizeCommands {
 
     private static int status() {
         MinecraftClient client = MinecraftClient.getInstance();
-        feedback("Dapotimize 0.1.0-alpha.6 | Profile: " + ConfigManager.get().activeProfile);
+        feedback("Dapotimize 0.1.0-alpha.7 | Profile: " + ConfigManager.get().activeProfile);
         feedback("Client tick: " + PerformanceMonitor.tickSummary());
         feedback("World render phase: " + PerformanceMonitor.worldRenderSummary());
         feedback(LoadingOptimizer.adaptiveStatus(client.options));

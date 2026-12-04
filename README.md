@@ -4,14 +4,14 @@ Dapotimize is a client-side Minecraft performance mod for Fabric. The current su
 
 The project prioritizes stable frame pacing, lower client-side workload, and compatibility with normal gameplay. It does not skip authoritative game ticks, discard gameplay packets, or force garbage collection to create artificial performance gains.
 
-## Alpha 0.1.0-alpha.6
+## Alpha 0.1.0-alpha.7
 
 ### Optimization modules
 
 | Module | Implemented behavior |
 | --- | --- |
 | Rendering Optimizer | Applies graphics mode, cloud mode, and entity-shadow settings from the active profile. |
-| World Optimizer | Controls biome blending and adds a bounded cache for repeated vanilla frustum checks in the Low End profile. |
+| World Optimizer | Controls biome blending and adds a bounded cache for repeated vanilla frustum checks in the Low End and Device Stress Test profiles. |
 | Entity Optimizer | Applies vanilla entity render-distance scaling. |
 | Memory Optimizer | Reports JVM heap use and uses fixed-size timing buffers without allocating a new sort array for each status query. |
 | Particle Optimizer | Applies vanilla particle settings and enforces a bounded client particle-spawn budget per tick. |
@@ -25,7 +25,7 @@ The project prioritizes stable frame pacing, lower client-side workload, and com
 | --- | --- | --- |
 | 1. Rendering | Graphics, clouds, shadows, and entity-distance profile settings. | No replacement renderer or GPU backend. |
 | 2. Chunk Rendering | Fixed profile view distance plus bounded adaptive view distance in Low End. | Vanilla chunk meshing and upload scheduling are retained. |
-| 3. Chunk Culling | Vanilla frustum and section-occlusion visibility are retained. Low End can reuse a result when an immutable bounding box with identical coordinates is checked again with the same Frustum in the same frame. | No custom occlusion graph or altered visibility result. The cache bypasses known renderer/culling mods and self-disables when reuse is too low. |
+| 3. Chunk Culling | Vanilla frustum and section-occlusion visibility are retained. Low End and Device Stress Test can reuse a result when an immutable bounding box with identical coordinates is checked again with the same Frustum in the same frame. | No custom occlusion graph or altered visibility result. The cache bypasses known renderer/culling mods and self-disables when reuse is too low. |
 | 4. Entity Rendering | Entity-distance scaling plus vanilla frustum checks. | Entity models and renderers remain compatible with vanilla/modded renderers. |
 | 5. Entity Ticking | Simulation-distance setting is profile-controlled. | Actual AI, collision, and authoritative entity ticking remain server-controlled. |
 | 6. Block Entity | Low End profile skips distant block-entity visuals beyond 40 blocks. | Block entities still exist, update, and synchronize normally; only their client rendering is distance-limited. |
@@ -36,7 +36,7 @@ The project prioritizes stable frame pacing, lower client-side workload, and com
 | 11. UI Rendering | UI remains vanilla and is included in the overall client render workload. | No HUD elements or chat updates are suppressed. |
 | 12. Networking | View/simulation settings can reduce requested world workload where the server honors them. | Packets are not dropped, delayed, or rewritten; server networking remains authoritative. |
 
-The visibility cache keys immutable Box values by their exact coordinates, so distinct Box instances with identical bounds can reuse a result. It is frame-scoped, limited to a fixed 1024-entry table with at most eight probes per lookup/insert, and invalidated when the Frustum changes position, coverage offset, or projection matrices. It runs only on the render thread and only with the Low End profile. It automatically disables after five consecutive frames with at least 256 checks per frame and less than a 1% cache-hit rate.
+The visibility cache keys immutable Box values by their exact coordinates, so distinct Box instances with identical bounds can reuse a result. It is frame-scoped, limited to a fixed 1024-entry table with at most eight probes per lookup/insert, and invalidated when the Frustum changes position, coverage offset, or projection matrices. It runs only on the render thread with the Low End or Device Stress Test profile. It automatically disables after five consecutive frames with at least 256 checks per frame and less than a 1% cache-hit rate.
 
 The cache is bypassed when Sodium, Iris, ImmediatelyFast, EntityCulling, MoreCulling, Canvas, VulkanMod, or OptiFabric is detected. The ordinary Minecraft frustum test remains authoritative on cache misses and whenever the cache is bypassed. This optimization only avoids repeated checks of exactly equal Box bounds; it does not change section visibility, occlusion data, or guarantee a measurable FPS gain.
 
@@ -45,6 +45,7 @@ The cache is bypassed when Sodium, Iris, ImmediatelyFast, EntityCulling, MoreCul
 - **Balanced:** moderate reductions to render distance, biome blending, entity distance, particles, and cloud/shadow cost.
 - **Low End:** lower view/simulation distance, minimal particles, reduced entity distance, clouds off, a 40-block block-entity visual distance cap, adaptive view distance, and the optional visibility-result cache.
 - **Visual:** higher visual settings with a larger particle budget.
+- **Device Stress Test (Redmi 9C / MJ Launcher):** render distance 12 chunks, simulation distance 8 chunks, biome blend 5, entity distance scaling 150%, all particles, a 2,500-particle per-tick budget, Fancy clouds, Fancy graphics, and entity shadows. This is intentionally more demanding than Balanced and Low End while avoiding the Fabulous graphics mode on the GL4ES/OpenGL ES path. Expect substantial frame-time spikes; use it as a controlled stress preset, not as the everyday profile.
 - **Off:** restores the video-option snapshot captured before Dapotimize first applied a profile.
 
 The Low End adaptive controller evaluates every 100 client ticks after at least 60 timing samples are available. It reduces view distance by one chunk when client tick p95 reaches 50 ms or world-render p95 reaches 35 ms. It restores one chunk only after three consecutive healthy evaluation windows (tick p95 at or below 30 ms and world-render p95 at or below 20 ms). It never goes below 4 or above the Low End profile's base 6 chunks. World-render timing is a render phase measurement, not total frame time or FPS.
@@ -59,6 +60,7 @@ The default profile is **Balanced**. Original supported video settings are store
 /dapotimize profile balanced
 /dapotimize profile low_end
 /dapotimize profile visual
+/dapotimize profile stress_test
 /dapotimize profile off
 /dapotimize reload
 ```
@@ -84,7 +86,7 @@ dapotimize-fabric-[build-version]-[game-version].jar
 Example:
 
 ```
-dapotimize-fabric-0.1.0-alpha.6-1.21.8.jar
+dapotimize-fabric-0.1.0-alpha.7-1.21.8.jar
 ```
 
 GitHub Actions builds the mod on pushes to `main` and pull requests, then uploads the remapped JAR as a workflow artifact.
@@ -93,7 +95,7 @@ GitHub Actions builds the mod on pushes to `main` and pull requests, then upload
 
 - Supported baseline: Minecraft 1.21.8, Fabric Loader 0.20.1, Fabric API, and Java 21.
 - Dapotimize is currently client-only. Server-authoritative AI, collision, block updates, lighting propagation, and networking are not modified by this client mod.
-- The frustum cache is deliberately narrow: exact Box coordinate equality, same Frustum, same frame, Low End profile, render thread only. It does not replace Minecraft's section visibility graph or frustum calculation.
+- The frustum cache is deliberately narrow: exact Box coordinate equality, same Frustum, same frame, Low End or Device Stress Test profile, render thread only. It does not replace Minecraft's section visibility graph or frustum calculation.
 - The cache is bypassed for the listed renderer/culling mods. Unknown renderer replacements may need separate compatibility validation.
 - The adaptive view-distance controller only runs with the Low End profile while in a world. It is bounded and uses client timing samples; it does not control server simulation distance beyond the ordinary profile option.
 - The particle budget limits newly added client particles per client tick; it does not delete existing particles.
