@@ -6,6 +6,7 @@ import dev.dapdep.dapotimize.core.ConfigManager;
 import dev.dapdep.dapotimize.core.PerformanceMonitor;
 import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
 import dev.dapdep.dapotimize.modules.particle.ParticleOptimizer;
+import dev.dapdep.dapotimize.modules.rendering.SkyColorCache;
 import dev.dapdep.dapotimize.modules.world.FrustumVisibilityCache;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -26,8 +27,10 @@ public final class DapotimizeClient implements ClientModInitializer {
         WorldRenderEvents.START.register(context -> {
             PerformanceMonitor.beginWorldRender();
             FrustumVisibilityCache.beginFrame();
+            SkyColorCache.beginFrame();
         });
         WorldRenderEvents.END.register(context -> {
+            SkyColorCache.endFrame();
             FrustumVisibilityCache.endFrame();
             PerformanceMonitor.endWorldRender();
         });
