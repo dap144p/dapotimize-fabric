@@ -3,7 +3,7 @@ package dev.dapdep.dapotimize.core;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.particle.ParticlesMode;
 
 public final class DapotimizeConfig {
     public String activeProfile = "balanced";

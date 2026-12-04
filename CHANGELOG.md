@@ -14,6 +14,7 @@
 - Startup and client-world transition diagnostics.
 
 ### Changed
+- Corrected the Yarn 1.21.8 package import for `ParticlesMode` to `net.minecraft.particle`.
 - Switched the project to Yarn 1.21.8+build.1 mappings for readable mixin and client API integration.
 - Added the Mixin annotation processor and particle manager mixin configuration.
 - Connected the eight optimization subsystem classes to the profile manager.
