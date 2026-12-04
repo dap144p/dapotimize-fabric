@@ -3,7 +3,7 @@
   "id": "dapotimize",
   "version": "${version}",
   "name": "Dapotimize",
-  "description": "Client-side rendering culling, bounded render caches, optional entity occlusion culling, particle budgeting, and lightweight performance diagnostics with optional Mod Menu configuration.",
+  "description": "Client-side rendering culling, bounded primitive-key render caches, optional entity occlusion culling, particle budgeting, and lightweight performance diagnostics with optional Mod Menu configuration.",
   "authors": [
     "dap144p"
   ],

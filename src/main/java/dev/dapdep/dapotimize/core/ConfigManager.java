@@ -2,6 +2,7 @@ package dev.dapdep.dapotimize.core;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -13,6 +14,8 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.StandardCopyOption;
 
 public final class ConfigManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -27,7 +30,11 @@ public final class ConfigManager {
     public static DapotimizeConfig load() {
         if (Files.exists(CONFIG_PATH)) {
             try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
-                JsonObject stored = JsonParser.parseReader(reader).getAsJsonObject();
+                JsonElement root = JsonParser.parseReader(reader);
+                if (root == null || !root.isJsonObject()) {
+                    throw new JsonParseException("Dapotimize configuration root must be a JSON object.");
+                }
+                JsonObject stored = root.getAsJsonObject();
                 boolean legacyProfileConfig = stored.has("activeProfile") || stored.has("originalOptions");
                 DapotimizeConfig defaults = new DapotimizeConfig();
                 DapotimizeConfig loaded = GSON.fromJson(stored, DapotimizeConfig.class);
@@ -82,12 +89,29 @@ public final class ConfigManager {
     }
 
     public static void save() {
+        Path temporaryPath = CONFIG_PATH.resolveSibling(CONFIG_PATH.getFileName() + ".tmp");
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
-            try (Writer writer = Files.newBufferedWriter(CONFIG_PATH)) {
+            try (Writer writer = Files.newBufferedWriter(temporaryPath)) {
                 GSON.toJson(config, writer);
             }
+
+            try {
+                Files.move(
+                    temporaryPath,
+                    CONFIG_PATH,
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+                );
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporaryPath, CONFIG_PATH, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException exception) {
+            try {
+                Files.deleteIfExists(temporaryPath);
+            } catch (IOException cleanupException) {
+                exception.addSuppressed(cleanupException);
+            }
             Dapotimize.LOGGER.error("Could not save Dapotimize configuration.", exception);
         }
     }

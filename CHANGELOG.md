@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.0-alpha.11 — Minecraft 1.21.8
+
+### Added
+- Added primitive-coordinate storage for the bounded frustum visibility cache so cached entries do not retain Box objects.
+
+### Changed
+- The frustum cache continues to compare the exact six bounding-box coordinates and preserves its fixed 1024-entry capacity, eight-probe bound, frame lifetime, and vanilla fallback behavior.
+- Configuration loading now validates the JSON root before reading settings.
+- Configuration saves now write to a temporary file and replace the active file atomically when the filesystem supports it, with a normal replace fallback.
+- Updated the build and in-game status version to 0.1.0-alpha.11.
+
+### Removed
+- No vanilla visibility decisions, entity/game ticks, collision behavior, networking, UI rendering, or player settings were removed or changed.
+
+### Compatibility
+- Vanilla Frustum.isVisible remains authoritative on cache misses and all bypass paths.
+- The cache remains render-thread-only and bypasses known renderer/culling conflicts.
+- Atomic file replacement falls back to a standard file replacement on filesystems that do not support atomic moves.
+- No FPS or runtime stability improvement is claimed without testing in the target launcher and hardware.
+
 ## 0.1.0-alpha.10 — Minecraft 1.21.8
 
 ### Added
