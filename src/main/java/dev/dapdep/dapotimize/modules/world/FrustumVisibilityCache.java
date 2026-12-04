@@ -1,0 +1,189 @@
+package dev.dapdep.dapotimize.modules.world;
+
+import dev.dapdep.dapotimize.core.ConfigManager;
+import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
+import net.minecraft.client.render.Frustum;
+import net.minecraft.util.math.Box;
+
+import java.util.Arrays;
+import java.util.Locale;
+
+public final class FrustumVisibilityCache {
+    private static final int TABLE_SIZE = 1024;
+    private static final int TABLE_MASK = TABLE_SIZE - 1;
+    private static final int MAX_PROBES = 8;
+    private static final int MINIMUM_FRAME_QUERIES = 256;
+    private static final int LOW_HIT_RATE_PERCENT = 1;
+    private static final int LOW_HIT_RATE_FRAMES_TO_DISABLE = 5;
+
+    private static final Box[] BOX_KEYS = new Box[TABLE_SIZE];
+    private static final boolean[] VISIBILITY_RESULTS = new boolean[TABLE_SIZE];
+    private static final int[] SLOT_GENERATIONS = new int[TABLE_SIZE];
+
+    private static int generation;
+    private static int lowHitRateFrames;
+    private static int frameQueries;
+    private static int frameHits;
+    private static long totalQueries;
+    private static long totalHits;
+    private static boolean frameActive;
+    private static boolean disabledForLowHitRate;
+    private static Thread renderThread;
+    private static Frustum currentFrustum;
+
+    private FrustumVisibilityCache() {
+    }
+
+    public static void beginFrame() {
+        advanceGeneration();
+        currentFrustum = null;
+        renderThread = Thread.currentThread();
+        frameQueries = 0;
+        frameHits = 0;
+        frameActive = isEligible() && !disabledForLowHitRate;
+    }
+
+    public static void endFrame() {
+        if (!frameActive || Thread.currentThread() != renderThread) {
+            frameActive = false;
+            renderThread = null;
+            currentFrustum = null;
+            return;
+        }
+
+        if (frameQueries >= MINIMUM_FRAME_QUERIES) {
+            if (frameHits * 100L < frameQueries * LOW_HIT_RATE_PERCENT) {
+                lowHitRateFrames++;
+                if (lowHitRateFrames >= LOW_HIT_RATE_FRAMES_TO_DISABLE) {
+                    disabledForLowHitRate = true;
+                }
+            } else {
+                lowHitRateFrames = 0;
+            }
+        } else {
+            lowHitRateFrames = 0;
+        }
+
+        frameActive = false;
+        renderThread = null;
+        currentFrustum = null;
+    }
+
+    public static int lookup(Frustum frustum, Box box) {
+        if (!frameActive || Thread.currentThread() != renderThread) {
+            return -1;
+        }
+
+        frameQueries++;
+        totalQueries++;
+
+        selectFrustum(frustum);
+
+        int slot = firstSlot(box);
+        for (int probe = 0; probe < MAX_PROBES; probe++) {
+            int index = (slot + probe) & TABLE_MASK;
+            if (SLOT_GENERATIONS[index] != generation) {
+                return -1;
+            }
+            if (BOX_KEYS[index] == box) {
+                frameHits++;
+                totalHits++;
+                return VISIBILITY_RESULTS[index] ? 1 : 0;
+            }
+        }
+
+        return -1;
+    }
+
+    public static void store(Frustum frustum, Box box, boolean visible) {
+        if (!frameActive || Thread.currentThread() != renderThread) {
+            return;
+        }
+
+        selectFrustum(frustum);
+
+        int slot = firstSlot(box);
+        for (int probe = 0; probe < MAX_PROBES; probe++) {
+            int index = (slot + probe) & TABLE_MASK;
+            if (SLOT_GENERATIONS[index] != generation || BOX_KEYS[index] == box) {
+                SLOT_GENERATIONS[index] = generation;
+                BOX_KEYS[index] = box;
+                VISIBILITY_RESULTS[index] = visible;
+                return;
+            }
+        }
+    }
+
+    public static void invalidate(Frustum frustum) {
+        if (frameActive && Thread.currentThread() == renderThread && currentFrustum == frustum) {
+            advanceGeneration();
+        }
+    }
+
+    public static void reset() {
+        advanceGeneration();
+        currentFrustum = null;
+        renderThread = null;
+        frameActive = false;
+        lowHitRateFrames = 0;
+        frameQueries = 0;
+        frameHits = 0;
+        totalQueries = 0L;
+        totalHits = 0L;
+        disabledForLowHitRate = false;
+    }
+
+    public static String status() {
+        if (!CompatibilityLayer.canUseVanillaFrustumCache()) {
+            return "Chunk visibility cache: bypassed (third-party renderer/culling mod detected).";
+        }
+        if (!"low_end".equalsIgnoreCase(ConfigManager.get().activeProfile)) {
+            return "Chunk visibility cache: inactive (Low End profile only).";
+        }
+        if (disabledForLowHitRate) {
+            return String.format(
+                Locale.ROOT,
+                "Chunk visibility cache: auto-disabled (low reuse rate; %d/%d hits).",
+                totalHits,
+                totalQueries
+            );
+        }
+
+        double hitRate = totalQueries == 0L ? 0.0 : totalHits * 100.0 / totalQueries;
+        return String.format(
+            Locale.ROOT,
+            "Chunk visibility cache: %s; %d/%d hits (%.2f%%).",
+            frameActive ? "active" : "ready",
+            totalHits,
+            totalQueries,
+            hitRate
+        );
+    }
+
+    private static boolean isEligible() {
+        return "low_end".equalsIgnoreCase(ConfigManager.get().activeProfile)
+            && CompatibilityLayer.canUseVanillaFrustumCache();
+    }
+
+    private static void selectFrustum(Frustum frustum) {
+        if (currentFrustum != frustum) {
+            currentFrustum = frustum;
+            advanceGeneration();
+        }
+    }
+
+    private static int firstSlot(Box box) {
+        int hash = System.identityHashCode(box);
+        hash ^= hash >>> 16;
+        return hash & TABLE_MASK;
+    }
+
+    private static void advanceGeneration() {
+        if (generation == Integer.MAX_VALUE) {
+            Arrays.fill(SLOT_GENERATIONS, 0);
+            generation = 1;
+        } else {
+            generation++;
+        }
+    }
+}
