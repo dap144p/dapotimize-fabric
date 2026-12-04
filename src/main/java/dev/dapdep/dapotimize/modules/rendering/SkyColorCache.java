@@ -1,5 +1,6 @@
 package dev.dapdep.dapotimize.modules.rendering;
 
+import dev.dapdep.dapotimize.core.ConfigManager;
 import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Vec3d;
@@ -25,7 +26,7 @@ public final class SkyColorCache {
     public static void beginFrame() {
         cacheValid = false;
         cachedWorld = null;
-        frameActive = CompatibilityLayer.canUseSkyColorCache();
+        frameActive = ConfigManager.get().skyColorCacheEnabled && CompatibilityLayer.canUseSkyColorCache();
         renderThread = frameActive ? Thread.currentThread() : null;
     }
 
@@ -80,6 +81,9 @@ public final class SkyColorCache {
     }
 
     public static String status() {
+        if (!ConfigManager.get().skyColorCacheEnabled) {
+            return "Sky color cache: disabled in Dapotimize settings.";
+        }
         if (!CompatibilityLayer.canUseSkyColorCache()) {
             return "Sky color cache: bypassed (Polytone compatibility).";
         }
