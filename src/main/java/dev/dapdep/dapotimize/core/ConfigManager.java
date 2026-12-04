@@ -29,9 +29,26 @@ public final class ConfigManager {
             try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
                 JsonObject stored = JsonParser.parseReader(reader).getAsJsonObject();
                 boolean legacyProfileConfig = stored.has("activeProfile") || stored.has("originalOptions");
+                DapotimizeConfig defaults = new DapotimizeConfig();
                 DapotimizeConfig loaded = GSON.fromJson(stored, DapotimizeConfig.class);
-                config = loaded == null ? new DapotimizeConfig() : loaded;
-                if (legacyProfileConfig) {
+                config = loaded == null ? defaults : loaded;
+
+                if (!stored.has("blockEntityCullingEnabled")) {
+                    config.blockEntityCullingEnabled = defaults.blockEntityCullingEnabled;
+                }
+                if (!stored.has("blockEntityRenderDistance")) {
+                    config.blockEntityRenderDistance = defaults.blockEntityRenderDistance;
+                }
+                if (!stored.has("frustumCacheEnabled")) {
+                    config.frustumCacheEnabled = defaults.frustumCacheEnabled;
+                }
+                if (!stored.has("skyColorCacheEnabled")) {
+                    config.skyColorCacheEnabled = defaults.skyColorCacheEnabled;
+                }
+                if (!stored.has("particleBudgetEnabled")) {
+                    config.particleBudgetEnabled = defaults.particleBudgetEnabled;
+                }
+                if (!stored.has("particleBudgetPerTick") || legacyProfileConfig) {
                     config.particleBudgetPerTick = DapotimizeConfig.DEFAULT_PARTICLE_BUDGET_PER_TICK;
                 }
             } catch (IOException | JsonParseException | IllegalStateException exception) {
@@ -67,6 +84,7 @@ public final class ConfigManager {
     }
 
     private static void normalize() {
+        config.blockEntityRenderDistance = Math.max(16, Math.min(config.blockEntityRenderDistance, 128));
         config.particleBudgetPerTick = Math.max(0, Math.min(config.particleBudgetPerTick, 5000));
     }
 }

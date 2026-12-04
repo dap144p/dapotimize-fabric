@@ -6,13 +6,13 @@ The project focuses on independent client optimizations, compatibility, and perf
 
 **Dapotimize does not change options.txt or Minecraft video/game options.** Render distance, simulation distance, graphics, clouds, shadows, biome blending, entity distance, and vanilla particle mode stay under the player's control. Low End and Stress Test presets should be maintained externally, for example as separate MJ Launcher options.txt files.
 
-## Alpha 0.1.0-alpha.8
+## Alpha 0.1.0-alpha.9
 
 ### Active optimization modules
 
 | Module | Current behavior |
 | --- | --- |
-| Rendering Optimizer | Culls distant block-entity visuals beyond a fixed 40-block radius. Block entities continue to exist, update, and synchronize normally. |
+| Rendering Optimizer | Configurable block-entity visual culling (enabled by default, 40-block default distance). Block entities continue to exist, update, and synchronize normally. |
 | World Optimizer | Uses a bounded same-frame cache for repeated vanilla frustum checks with exactly equal bounding-box coordinates, plus exact-input reuse for repeated sky-color queries in the same render frame. |
 | Memory Optimizer | Reports JVM heap use and uses fixed-size timing buffers without allocating a new sort array for each status query. |
 | Particle Optimizer | Enforces a bounded client particle-spawn budget per tick without changing the vanilla particle-mode option. |
@@ -29,7 +29,7 @@ Entity, Tick, and Loading modules remain reserved for future internal optimizati
 | 3. Chunk Culling | Bounded same-frame cache for repeated vanilla frustum checks. | Vanilla section-occlusion graph and Frustum.isVisible remain authoritative on cache misses and bypass paths. |
 | 4. Entity Rendering | Vanilla entity render distance and entity renderers are retained. | No entity-distance scaling is imposed. |
 | 5. Entity Ticking | No custom entity-tick changes. | AI, collision, and authoritative entity ticking remain vanilla/server controlled. |
-| 6. Block Entity | Client visuals beyond 40 blocks are culled. | Block entities still exist, update, and synchronize normally. |
+| 6. Block Entity | Client visuals beyond the configured distance (40 blocks by default) are culled when the option is enabled. | Block entities still exist, update, and synchronize normally. |
 | 7. Lighting Engine | Vanilla lighting propagation is preserved. | The lighting engine is not replaced or throttled. |
 | 8. Particle Rendering | New client particle spawns are limited by a configurable per-tick budget. | Existing particles are not forcibly deleted, and the vanilla particle-mode option is untouched. |
 | 9. Memory Management | Fixed-size performance samples and observational heap reporting. | No forced GC, unsafe object pooling, or claim of lower total heap use. |
@@ -51,11 +51,17 @@ This does not replace Minecraft's biome color sampling, change the sky color, or
 
 ### Dapotimize configuration
 
-The config file is config/dapotimize.json. It currently contains the internal particle spawn budget:
+The config file is `config/dapotimize.json`. When Mod Menu is installed, open Mods → Dapotimize → Configure to adjust the active optimizations. Mod Menu is an optional integration; it is not a required runtime dependency.
 
-- particleBudgetPerTick: maximum number of newly added client particles per client tick (default 450, maximum 5000).
-- A value of 0 prevents new client particles from being added.
-- This value is independent of Minecraft's options.txt particle-mode setting.
+The screen currently exposes:
+- `blockEntityCullingEnabled`: enable or disable distant block-entity visual culling (default enabled).
+- `blockEntityRenderDistance`: visual render cutoff in blocks (default 40; configurable from 16 to 128).
+- `frustumCacheEnabled`: enable or disable the bounded same-frame vanilla frustum visibility cache (default enabled; known renderer conflicts still bypass it).
+- `skyColorCacheEnabled`: enable or disable exact-input sky-color reuse within the current frame (default enabled; Polytone still bypasses it).
+- `particleBudgetEnabled`: enable or disable Dapotimize's per-tick particle limiter (default enabled).
+- `particleBudgetPerTick`: maximum number of new client particles per client tick (default 450, configurable from 100 to 5000). A value of 0 blocks new particles while the limiter is enabled.
+
+Settings are saved immediately. Disabling Dapotimize's particle limiter allows vanilla particle spawning and does not change Minecraft's `options.txt` particle-mode setting.
 
 Older profile keys and saved video-option snapshots are discarded on the next config load/save. If a legacy profile was present, the profile-derived particle budget is reset to the default value.
 
@@ -81,7 +87,7 @@ The remapped mod JAR uses this filename pattern:
 
 Example:
 
-    dapotimize-fabric-0.1.0-alpha.8-1.21.8.jar
+    dapotimize-fabric-0.1.0-alpha.9-1.21.8.jar
 
 GitHub Actions builds the mod on pushes to main and pull requests, then uploads the remapped JAR as a workflow artifact.
 
@@ -90,6 +96,7 @@ GitHub Actions builds the mod on pushes to main and pull requests, then uploads 
 - Supported baseline: Minecraft 1.21.8, Fabric Loader 0.20.1, Fabric API, and Java 21.
 - Dapotimize is client-only. Server-authoritative AI, collision, block updates, lighting propagation, and networking are not modified.
 - Dapotimize leaves Minecraft settings and options.txt untouched.
+- Mod Menu configuration is optional; without Mod Menu, Dapotimize uses the saved JSON config and default values.
 - The frustum cache is deliberately narrow: exact Box coordinate equality, same Frustum, same frame, render thread only. It does not replace Minecraft's section visibility graph or frustum calculation.
 - The cache is bypassed for the listed renderer/culling mods. Unknown renderer replacements may need separate compatibility validation.
 - Block-entity culling affects visuals only and does not remove block entities or their updates.

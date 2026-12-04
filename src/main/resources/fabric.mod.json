@@ -3,7 +3,7 @@
   "id": "dapotimize",
   "version": "${version}",
   "name": "Dapotimize",
-  "description": "Client-side rendering culling, sky-color memoization, particle budgeting, and lightweight performance diagnostics for Minecraft.",
+  "description": "Client-side rendering culling, bounded render caches, particle budgeting, and lightweight performance diagnostics with optional Mod Menu configuration.",
   "authors": [
     "dap144p"
   ],
@@ -17,6 +17,9 @@
     ],
     "client": [
       "dev.dapdep.dapotimize.client.DapotimizeClient"
+    ],
+    "modmenu": [
+      "dev.dapdep.dapotimize.client.config.DapotimizeModMenu"
     ]
   },
   "mixins": [

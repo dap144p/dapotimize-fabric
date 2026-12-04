@@ -1,5 +1,6 @@
 package dev.dapdep.dapotimize.modules.world;
 
+import dev.dapdep.dapotimize.core.ConfigManager;
 import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.util.math.Box;
@@ -27,6 +28,7 @@ public final class FrustumVisibilityCache {
     private static long totalHits;
     private static boolean frameActive;
     private static boolean disabledForLowHitRate;
+    private static boolean lastConfiguredEnabled = true;
     private static Thread renderThread;
     private static Frustum currentFrustum;
 
@@ -34,6 +36,14 @@ public final class FrustumVisibilityCache {
     }
 
     public static void beginFrame() {
+        boolean configuredEnabled = ConfigManager.get().frustumCacheEnabled;
+        if (configuredEnabled != lastConfiguredEnabled) {
+            lastConfiguredEnabled = configuredEnabled;
+            disabledForLowHitRate = false;
+            lowHitRateFrames = 0;
+            clearEntries();
+        }
+
         advanceGeneration();
         currentFrustum = null;
         frameQueries = 0;
@@ -137,9 +147,13 @@ public final class FrustumVisibilityCache {
         totalQueries = 0L;
         totalHits = 0L;
         disabledForLowHitRate = false;
+        lastConfiguredEnabled = ConfigManager.get().frustumCacheEnabled;
     }
 
     public static String status() {
+        if (!ConfigManager.get().frustumCacheEnabled) {
+            return "Chunk visibility cache: disabled in Dapotimize settings.";
+        }
         if (!CompatibilityLayer.canUseVanillaFrustumCache()) {
             return "Chunk visibility cache: bypassed (third-party renderer/culling mod detected).";
         }
@@ -164,7 +178,8 @@ public final class FrustumVisibilityCache {
     }
 
     private static boolean isEligible() {
-        return CompatibilityLayer.canUseVanillaFrustumCache();
+        return ConfigManager.get().frustumCacheEnabled
+            && CompatibilityLayer.canUseVanillaFrustumCache();
     }
 
     private static void selectFrustum(Frustum frustum) {

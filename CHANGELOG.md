@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.0-alpha.9 — Minecraft 1.21.8
+
+### Added
+- Added an optional Mod Menu configuration entrypoint and a lightweight vanilla configuration screen.
+- Added controls for block-entity visual culling and range, frustum cache, sky-color cache, and particle limiting.
+- Added immediate persistence of settings to config/dapotimize.json.
+
+### Changed
+- Block-entity culling now uses an adjustable range (16–128 blocks, default 40) and can be disabled.
+- Frustum and sky-color caches can be independently disabled through Dapotimize settings.
+- The particle limiter can be disabled without changing Minecraft's vanilla particle setting.
+- Added backward-compatible defaults when loading Alpha.8 config files.
+- Updated the build version to 0.1.0-alpha.9.
+
+### Removed
+- No existing optimization behavior or Minecraft video options were removed.
+
+### Compatibility
+- Mod Menu 15.0.0 is compile-only and optional at runtime; Dapotimize still runs without Mod Menu.
+- The settings screen controls only optimizations already implemented in this version.
+- This configuration/UI update does not itself claim an FPS increase.
+- Minecraft options.txt, render distance, simulation distance, lighting propagation, game ticks, packets, and server state remain unchanged.
+
 ## 0.1.0-alpha.8 — Minecraft 1.21.8
 
 ### Added
