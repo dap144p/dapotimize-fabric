@@ -3,10 +3,10 @@ plugins {
 }
 
 group = project.maven_group
-version = project.mod_version
+version = "${project.mod_version}-${project.minecraft_version}"
 
 base {
-    archivesName = "dapotimize-fabric-${project.version}-${project.minecraft_version}"
+    archivesName = "dapotimize-fabric"
 }
 
 repositories {
@@ -21,7 +21,7 @@ dependencies {
 }
 
 processResources {
-    def modVersion = project.version
+    def modVersion = project.mod_version
     inputs.property "version", modVersion
 
     filesMatching("fabric.mod.json") {

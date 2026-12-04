@@ -11,6 +11,7 @@
 
 ### Changed
 - Pinned Fabric Loom to 1.11.8 and Gradle to 9.0.0 so the build can run with JDK 21.
+- Configured the final JAR filename as `dapotimize-fabric-[build-version]-[game-version].jar` while keeping the mod metadata version separate.
 - Replaced the starter repository description in the README with the Dapotimize project overview and development plan.
 
 ### Removed
