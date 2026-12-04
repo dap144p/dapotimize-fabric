@@ -1,0 +1,30 @@
+# Gradle
+.gradle/
+build/
+out/
+classes/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+*.launch
+
+# Fabric
+run/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java crash and profiling output
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr

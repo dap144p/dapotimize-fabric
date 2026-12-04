@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "dapotimize",
+  "version": "${version}",
+  "name": "Dapotimize",
+  "description": "Client-side performance optimizations for Minecraft Java Edition.",
+  "authors": [
+    "dap144p"
+  ],
+  "contact": {
+    "sources": "https://github.com/dap144p/dapotimize-fabric"
+  },
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "dev.dapdep.dapotimize.Dapotimize"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21.8",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
