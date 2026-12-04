@@ -39,7 +39,9 @@ The initial commit establishes the Fabric project, subsystem registry, documenta
 
 Requirements:
 - JDK 21
-- Gradle 9.8.2
+- Gradle 9.0.0
+
+The mod is compiled for Java 21 so it can run on the Java version required by Minecraft 1.21.8.
 
 Build locally:
 

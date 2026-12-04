@@ -10,6 +10,7 @@
 - Project documentation and artifact naming convention.
 
 ### Changed
+- Pinned Fabric Loom to 1.11.8 and Gradle to 9.0.0 so the build can run with JDK 21.
 - Replaced the starter repository description in the README with the Dapotimize project overview and development plan.
 
 ### Removed
