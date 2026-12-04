@@ -3,8 +3,8 @@ package dev.dapdep.dapotimize.mixin.client;
 import dev.dapdep.dapotimize.modules.blockentity.BlockEntityOptimizer;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.util.math.MatrixStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,7 +22,7 @@ public abstract class BlockEntityRenderDispatcherMixin {
         at = @At("HEAD"),
         cancellable = true
     )
-    private void dapotimize$limitLowEndBlockEntityDistance(
+    private void dapotimize$limitDistantBlockEntityRender(
         BlockEntity blockEntity,
         float tickProgress,
         MatrixStack matrices,

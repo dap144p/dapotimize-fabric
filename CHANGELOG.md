@@ -1,28 +1,47 @@
 # Changelog
 
+## 0.1.0-alpha.7 — Minecraft 1.21.8
+
+### Removed
+- Removed Balanced, Low End, Visual, and Off profiles and the /dapotimize profile command.
+- Removed automatic writes to Minecraft video/game options, including render distance, simulation distance, graphics, clouds, shadows, biome blending, entity distance, and vanilla particle mode.
+- Removed option snapshot/restore behavior and automatic adaptive view-distance changes.
+
+### Changed
+- The bounded Frustum visibility cache now activates automatically when no known renderer/culling conflict is detected; it is no longer tied to a Low End profile.
+- Block-entity visual distance culling now runs independently of a profile, using the existing 40-block radius.
+- Particle spawn budgeting remains an internal Dapotimize optimization and no longer changes the vanilla particle-mode option.
+- Legacy profile fields are discarded when the configuration is next saved. A legacy profile-derived particle budget is reset to the default budget.
+- Updated the build and in-game status version to 0.1.0-alpha.7.
+
+### Compatibility
+- Dapotimize no longer edits Minecraft video settings or options.txt. Player-selected graphics, chunk distances, entity distance, biome blend, and particle mode remain under the player's control.
+- Vanilla Frustum.isVisible remains authoritative on cache misses and bypass paths.
+- No gameplay ticks, block/entity data, packets, or server state are modified.
+
 ## 0.1.0-alpha.6 — Minecraft 1.21.8
 
 ### Added
 - Value-based Frustum visibility cache keys for immutable Box instances with identical coordinates.
-- Frustum cache invalidation when `coverBoxAroundSetPosition` changes the frustum coverage position.
+- Frustum cache invalidation when coverBoxAroundSetPosition changes the frustum coverage position.
 
 ### Changed
 - Replaced identity-only Box lookup with the Box value hash/equality contract, allowing separately created boxes with exactly equal bounds to reuse a same-frame result.
 - Preserved the fixed 1024-entry table, eight-probe bound, Low End-only activation, render-thread restriction, and low-hit-rate auto-disable.
-- Updated the build and in-game status version to `0.1.0-alpha.6`.
+- Updated the build and in-game status version to 0.1.0-alpha.6.
 
 ### Compatibility
-- Vanilla `Frustum.isVisible` remains authoritative on cache misses and bypass paths.
+- Vanilla Frustum.isVisible remains authoritative on cache misses and bypass paths.
 - No section visibility graph, chunk data, block entities, gameplay ticks, packets, or server state are modified.
 
 ## 0.1.0-alpha.5 — Minecraft 1.21.8
 
 ### Added
-- Bounded same-frame cache for repeated vanilla `Frustum.isVisible(Box)` checks using exact bounding-box object identity.
+- Bounded same-frame cache for repeated vanilla Frustum.isVisible(Box) checks using exact bounding-box object identity.
 - Cache invalidation when the active Frustum changes instance, position, or projection matrices.
 - Fixed-size 1024-entry cache table with bounded probing and render-thread-only access.
 - Automatic cache disable after five qualifying frames with a cache-hit rate below 1%.
-- Chunk visibility cache status and hit-rate reporting in `/dapotimize status`.
+- Chunk visibility cache status and hit-rate reporting in /dapotimize status.
 
 ### Changed
 - The visibility cache is restricted to the Low End profile.
@@ -30,7 +49,7 @@
 - Preserved vanilla frustum evaluation on cache misses and all bypass paths.
 - Reset cache state when changing or restoring optimization profiles.
 - Expanded compatibility detection and updated the World Optimizer subsystem description.
-- Updated the build version to `0.1.0-alpha.5`.
+- Updated the build version to 0.1.0-alpha.5.
 
 ### Removed
 - No vanilla visibility results, chunk sections, block entities, gameplay ticks, packets, or player settings are removed.
@@ -40,7 +59,7 @@
 ### Added
 - Adaptive Low End view distance controller bounded between 4 and 6 chunks.
 - p95 accessors and sample counts for client tick and world-render timing data.
-- Adaptive controller status and timing output in `/dapotimize status`.
+- Adaptive controller status and timing output in /dapotimize status.
 
 ### Changed
 - Low End view distance is reduced one chunk when recent client tick p95 reaches 50 ms or world-render p95 reaches 35 ms.
@@ -48,10 +67,10 @@
 - Adaptive evaluation waits for sufficient timing samples and only runs while a world is loaded with the Low End profile.
 - The adaptive controller resets on profile changes, world transitions, and restoring the Off profile.
 - Updated the Loading Optimizer description and README coverage for Chunk Rendering.
-- Updated the build version to `0.1.0-alpha.4`.
+- Updated the build version to 0.1.0-alpha.4.
 
 ### Removed
-- No existing gameplay features, block/entity data, packets, or player settings were removed.
+- No existing gameplay features, block/entity data, packets, or player settings are removed.
 
 ## 0.1.0-alpha.3 — Minecraft 1.21.8
 
@@ -63,8 +82,8 @@
 ### Changed
 - Reused a fixed-size sorting buffer for performance summaries to avoid creating a temporary array on each status query.
 - Expanded subsystem descriptions to distinguish active optimizations from vanilla-managed behavior.
-- Updated the in-game status version to `0.1.0-alpha.3`.
-- Updated the build version to `0.1.0-alpha.3`.
+- Updated the in-game status version to 0.1.0-alpha.3.
+- Updated the build version to 0.1.0-alpha.3.
 
 ### Removed
 - No gameplay data, block entities, packets, or existing user settings were removed.
@@ -73,22 +92,22 @@
 
 ### Added
 - Balanced, Low End, Visual, and Off performance profiles.
-- Persistent configuration in `config/dapotimize.json`.
+- Persistent configuration in config/dapotimize.json.
 - Original video-option snapshot and restore behavior for the Off profile.
 - Client particle spawn budget enforced at the particle manager insertion point.
-- In-game `/dapotimize` commands for status, profile selection, and config reload.
+- In-game /dapotimize commands for status, profile selection, and config reload.
 - Fixed-size client tick and world-render timing samples.
 - JVM heap-use reporting without forced garbage collection.
 - Detection/reporting for common Fabric rendering and optimization mods.
 - Startup and client-world transition diagnostics.
 
 ### Changed
-- Corrected the Yarn 1.21.8 package import for `ParticlesMode` to `net.minecraft.particle`.
+- Corrected the Yarn 1.21.8 package import for ParticlesMode to net.minecraft.particle.
 - Switched the project to Yarn 1.21.8+build.1 mappings for readable mixin and client API integration.
 - Added the Mixin annotation processor and particle manager mixin configuration.
 - Connected the eight optimization subsystem classes to the profile manager.
 - Updated the README with Alpha functionality, commands, compatibility notes, and measured-performance requirements.
-- Updated the build version to `0.1.0-alpha.2`.
+- Updated the build version to 0.1.0-alpha.2.
 
 ### Removed
 - No existing gameplay features or player data removed.

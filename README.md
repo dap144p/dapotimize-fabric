@@ -2,68 +2,64 @@
 
 Dapotimize is a client-side Minecraft performance mod for Fabric. The current supported target is Minecraft 1.21.8 with Java 21.
 
-The project prioritizes stable frame pacing, lower client-side workload, and compatibility with normal gameplay. It does not skip authoritative game ticks, discard gameplay packets, or force garbage collection to create artificial performance gains.
+The project focuses on independent client optimizations, compatibility, and performance diagnostics. It does not apply device presets or overwrite player-selected Minecraft settings.
 
-## Alpha 0.1.0-alpha.6
+**Dapotimize does not change options.txt or Minecraft video/game options.** Render distance, simulation distance, graphics, clouds, shadows, biome blending, entity distance, and vanilla particle mode stay under the player's control. Low End and Stress Test presets should be maintained externally, for example as separate MJ Launcher options.txt files.
 
-### Optimization modules
+## Alpha 0.1.0-alpha.7
 
-| Module | Implemented behavior |
+### Active optimization modules
+
+| Module | Current behavior |
 | --- | --- |
-| Rendering Optimizer | Applies graphics mode, cloud mode, and entity-shadow settings from the active profile. |
-| World Optimizer | Controls biome blending and adds a bounded cache for repeated vanilla frustum checks in the Low End profile. |
-| Entity Optimizer | Applies vanilla entity render-distance scaling. |
+| Rendering Optimizer | Culls distant block-entity visuals beyond a fixed 40-block radius. Block entities continue to exist, update, and synchronize normally. |
+| World Optimizer | Uses a bounded same-frame cache for repeated vanilla frustum checks with exactly equal bounding-box coordinates. |
 | Memory Optimizer | Reports JVM heap use and uses fixed-size timing buffers without allocating a new sort array for each status query. |
-| Particle Optimizer | Applies vanilla particle settings and enforces a bounded client particle-spawn budget per tick. |
-| Tick Optimizer | Applies the selected simulation-distance setting and records client tick duration. It does not skip entity or block ticks. |
-| Loading Optimizer | Applies view distance and adaptively adjusts Low End view distance using recent client tick and world-render timing samples. |
+| Particle Optimizer | Enforces a bounded client particle-spawn budget per tick without changing the vanilla particle-mode option. |
 | Compatibility Layer | Detects known rendering/performance mods and bypasses the frustum cache when a known renderer/culling conflict is present. |
+
+Entity, Tick, and Loading modules remain reserved for future internal optimizations. Dapotimize does not currently modify entity-distance scaling, simulation distance, render distance, or game tick behavior.
 
 ### Coverage of the 12 target areas
 
 | Target area | Current Alpha coverage | Boundary |
 | --- | --- | --- |
-| 1. Rendering | Graphics, clouds, shadows, and entity-distance profile settings. | No replacement renderer or GPU backend. |
-| 2. Chunk Rendering | Fixed profile view distance plus bounded adaptive view distance in Low End. | Vanilla chunk meshing and upload scheduling are retained. |
-| 3. Chunk Culling | Vanilla frustum and section-occlusion visibility are retained. Low End can reuse a result when an immutable bounding box with identical coordinates is checked again with the same Frustum in the same frame. | No custom occlusion graph or altered visibility result. The cache bypasses known renderer/culling mods and self-disables when reuse is too low. |
-| 4. Entity Rendering | Entity-distance scaling plus vanilla frustum checks. | Entity models and renderers remain compatible with vanilla/modded renderers. |
-| 5. Entity Ticking | Simulation-distance setting is profile-controlled. | Actual AI, collision, and authoritative entity ticking remain server-controlled. |
-| 6. Block Entity | Low End profile skips distant block-entity visuals beyond 40 blocks. | Block entities still exist, update, and synchronize normally; only their client rendering is distance-limited. |
-| 7. Lighting Engine | Vanilla lighting propagation is preserved. | The lighting engine is not replaced or throttled because doing so can create stale light and visual inconsistencies. |
-| 8. Particle Rendering | Particle mode plus a per-client-tick spawn budget. | Existing particles are not forcibly deleted. |
+| 1. Rendering | Distant block-entity visual culling and cached vanilla frustum checks. | No replacement renderer or GPU backend. |
+| 2. Chunk Rendering | Player-selected render distance and vanilla chunk meshing/upload scheduling are retained. | Dapotimize does not change chunk-distance options. |
+| 3. Chunk Culling | Bounded same-frame cache for repeated vanilla frustum checks. | Vanilla section-occlusion graph and Frustum.isVisible remain authoritative on cache misses and bypass paths. |
+| 4. Entity Rendering | Vanilla entity render distance and entity renderers are retained. | No entity-distance scaling is imposed. |
+| 5. Entity Ticking | No custom entity-tick changes. | AI, collision, and authoritative entity ticking remain vanilla/server controlled. |
+| 6. Block Entity | Client visuals beyond 40 blocks are culled. | Block entities still exist, update, and synchronize normally. |
+| 7. Lighting Engine | Vanilla lighting propagation is preserved. | The lighting engine is not replaced or throttled. |
+| 8. Particle Rendering | New client particle spawns are limited by a configurable per-tick budget. | Existing particles are not forcibly deleted, and the vanilla particle-mode option is untouched. |
 | 9. Memory Management | Fixed-size performance samples and observational heap reporting. | No forced GC, unsafe object pooling, or claim of lower total heap use. |
-| 10. Game Logic | Client tick timing and profile-based simulation-distance setting. | Block updates, collision, and server game logic are not skipped or rewritten. |
+| 10. Game Logic | Client tick timing diagnostics only. | Block updates, collision, simulation distance, and server game logic are not skipped or rewritten. |
 | 11. UI Rendering | UI remains vanilla and is included in the overall client render workload. | No HUD elements or chat updates are suppressed. |
-| 12. Networking | View/simulation settings can reduce requested world workload where the server honors them. | Packets are not dropped, delayed, or rewritten; server networking remains authoritative. |
+| 12. Networking | No custom packet behavior. | Packets are not dropped, delayed, or rewritten; server networking remains authoritative. |
 
-The visibility cache keys immutable Box values by their exact coordinates, so distinct Box instances with identical bounds can reuse a result. It is frame-scoped, limited to a fixed 1024-entry table with at most eight probes per lookup/insert, and invalidated when the Frustum changes position, coverage offset, or projection matrices. It runs only on the render thread and only with the Low End profile. It automatically disables after five consecutive frames with at least 256 checks per frame and less than a 1% cache-hit rate.
+### Chunk visibility cache
+
+The visibility cache keys bounding boxes by their exact six coordinates, so distinct Box instances with identical bounds can reuse a result. It is frame-scoped, limited to a fixed 1024-entry table with at most eight probes per lookup/insert, and invalidated when the Frustum changes position, coverage offset, or projection matrices. It runs only on the render thread and activates automatically when no known incompatible renderer/culling mod is detected. It automatically disables after five consecutive frames with at least 256 checks per frame and less than a 1% cache-hit rate.
 
 The cache is bypassed when Sodium, Iris, ImmediatelyFast, EntityCulling, MoreCulling, Canvas, VulkanMod, or OptiFabric is detected. The ordinary Minecraft frustum test remains authoritative on cache misses and whenever the cache is bypassed. This optimization only avoids repeated checks of exactly equal Box bounds; it does not change section visibility, occlusion data, or guarantee a measurable FPS gain.
 
-### Profiles
+### Dapotimize configuration
 
-- **Balanced:** moderate reductions to render distance, biome blending, entity distance, particles, and cloud/shadow cost.
-- **Low End:** lower view/simulation distance, minimal particles, reduced entity distance, clouds off, a 40-block block-entity visual distance cap, adaptive view distance, and the optional visibility-result cache.
-- **Visual:** higher visual settings with a larger particle budget.
-- **Off:** restores the video-option snapshot captured before Dapotimize first applied a profile.
+The config file is config/dapotimize.json. It currently contains the internal particle spawn budget:
 
-The Low End adaptive controller evaluates every 100 client ticks after at least 60 timing samples are available. It reduces view distance by one chunk when client tick p95 reaches 50 ms or world-render p95 reaches 35 ms. It restores one chunk only after three consecutive healthy evaluation windows (tick p95 at or below 30 ms and world-render p95 at or below 20 ms). It never goes below 4 or above the Low End profile's base 6 chunks. World-render timing is a render phase measurement, not total frame time or FPS.
+- particleBudgetPerTick: maximum number of newly added client particles per client tick (default 450, maximum 5000).
+- A value of 0 prevents new client particles from being added.
+- This value is independent of Minecraft's options.txt particle-mode setting.
 
-The default profile is **Balanced**. Original supported video settings are stored in `config/dapotimize.json` and restored by the Off profile.
+Older profile keys and saved video-option snapshots are discarded on the next config load/save. If a legacy profile was present, the profile-derived particle budget is reset to the default value.
 
 ## In-game commands
 
-```
-/dapotimize
-/dapotimize status
-/dapotimize profile balanced
-/dapotimize profile low_end
-/dapotimize profile visual
-/dapotimize profile off
-/dapotimize reload
-```
+    /dapotimize
+    /dapotimize status
+    /dapotimize reload
 
-The status command reports client tick timings, world-render-phase timings, adaptive view-distance status, chunk visibility-cache state and hit rate, low-end block entities culled, JVM heap use, and detected compatibility mods. World-render timings are not whole-frame timings and must not be interpreted as FPS. The block-entity counter is cumulative for the current client session.
+The status command reports client tick timings, world-render-phase timings, chunk visibility-cache state and hit rate, distant block-entity visuals culled, particle budget, JVM heap use, and detected compatibility mods. World-render timings are not whole-frame timings and must not be interpreted as FPS.
 
 ## Build
 
@@ -71,33 +67,27 @@ Requirements:
 - JDK 21
 - Gradle 9.0.0
 
-```bash
-gradle build
-```
+    gradle build
 
 The remapped mod JAR uses this filename pattern:
 
-```
-dapotimize-fabric-[build-version]-[game-version].jar
-```
+    dapotimize-fabric-[build-version]-[game-version].jar
 
 Example:
 
-```
-dapotimize-fabric-0.1.0-alpha.6-1.21.8.jar
-```
+    dapotimize-fabric-0.1.0-alpha.7-1.21.8.jar
 
-GitHub Actions builds the mod on pushes to `main` and pull requests, then uploads the remapped JAR as a workflow artifact.
+GitHub Actions builds the mod on pushes to main and pull requests, then uploads the remapped JAR as a workflow artifact.
 
 ## Compatibility and limitations
 
 - Supported baseline: Minecraft 1.21.8, Fabric Loader 0.20.1, Fabric API, and Java 21.
-- Dapotimize is currently client-only. Server-authoritative AI, collision, block updates, lighting propagation, and networking are not modified by this client mod.
-- The frustum cache is deliberately narrow: exact Box coordinate equality, same Frustum, same frame, Low End profile, render thread only. It does not replace Minecraft's section visibility graph or frustum calculation.
+- Dapotimize is client-only. Server-authoritative AI, collision, block updates, lighting propagation, and networking are not modified.
+- Dapotimize leaves Minecraft settings and options.txt untouched.
+- The frustum cache is deliberately narrow: exact Box coordinate equality, same Frustum, same frame, render thread only. It does not replace Minecraft's section visibility graph or frustum calculation.
 - The cache is bypassed for the listed renderer/culling mods. Unknown renderer replacements may need separate compatibility validation.
-- The adaptive view-distance controller only runs with the Low End profile while in a world. It is bounded and uses client timing samples; it does not control server simulation distance beyond the ordinary profile option.
-- The particle budget limits newly added client particles per client tick; it does not delete existing particles.
-- Low End block-entity culling affects visuals only and does not remove block entities or their updates.
+- Block-entity culling affects visuals only and does not remove block entities or their updates.
+- The particle budget limits newly added client particles per client tick; it does not delete existing particles or change the selected particle mode.
 - Heap reporting is observational. Dapotimize does not force garbage collection or claim to reduce the configured JVM heap.
 - The compatibility scan reports known mods. It is not a guarantee of compatibility with every mod combination.
 - Additional Minecraft versions require separate dependency, mapping, and runtime validation.
@@ -105,4 +95,4 @@ GitHub Actions builds the mod on pushes to `main` and pull requests, then upload
 
 ## Development structure
 
-Subsystem code is organized under `src/main/java/dev/dapdep/dapotimize/modules/`. Mixins are under `mixin/client/`; shared configuration, profiles, and diagnostics live under `core/`.
+Subsystem code is organized under src/main/java/dev/dapdep/dapotimize/modules/. Mixins are under mixin/client/; configuration and diagnostics live under core/.
