@@ -5,6 +5,7 @@ import dev.dapdep.dapotimize.client.command.DapotimizeCommands;
 import dev.dapdep.dapotimize.core.ConfigManager;
 import dev.dapdep.dapotimize.core.PerformanceMonitor;
 import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
+import dev.dapdep.dapotimize.modules.entity.EntityOcclusionOptimizer;
 import dev.dapdep.dapotimize.modules.particle.ParticleOptimizer;
 import dev.dapdep.dapotimize.modules.rendering.SkyColorCache;
 import dev.dapdep.dapotimize.modules.world.FrustumVisibilityCache;
@@ -21,6 +22,7 @@ public final class DapotimizeClient implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             PerformanceMonitor.beginTick();
             ParticleOptimizer.beginClientTick();
+            EntityOcclusionOptimizer.beginClientTick(client);
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> PerformanceMonitor.endTick());
 

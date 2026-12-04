@@ -6,6 +6,7 @@
   "client": [
     "ParticleManagerMixin",
     "BlockEntityRenderDispatcherMixin",
+    "EntityRenderDispatcherMixin",
     "FrustumVisibilityMixin",
     "ClientWorldSkyColorMixin"
   ],
