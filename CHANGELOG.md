@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.0-alpha.3 — Minecraft 1.21.8
+
+### Added
+- Low End block-entity render-distance culling at 40 blocks.
+- Session counter for block-entity visuals skipped by the Low End profile.
+- Explicit 12-area implementation and limitation matrix in the README.
+
+### Changed
+- Reused a fixed-size sorting buffer for performance summaries to avoid creating a temporary array on each status query.
+- Expanded subsystem descriptions to distinguish active optimizations from vanilla-managed behavior.
+- Updated the in-game status version to `0.1.0-alpha.3`.
+- Updated the build version to `0.1.0-alpha.3`.
+
+### Removed
+- No gameplay data, block entities, packets, or existing user settings were removed.
+
 ## 0.1.0-alpha.2 — Minecraft 1.21.8
 
 ### Added
