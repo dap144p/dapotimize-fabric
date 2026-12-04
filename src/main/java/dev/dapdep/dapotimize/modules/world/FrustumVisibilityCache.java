@@ -88,7 +88,8 @@ public final class FrustumVisibilityCache {
             if (SLOT_GENERATIONS[index] != generation) {
                 return -1;
             }
-            if (BOX_KEYS[index] == box) {
+            Box cachedBox = BOX_KEYS[index];
+            if (cachedBox == box || cachedBox.equals(box)) {
                 frameHits++;
                 totalHits++;
                 return VISIBILITY_RESULTS[index] ? 1 : 0;
@@ -108,7 +109,10 @@ public final class FrustumVisibilityCache {
         int slot = firstSlot(box);
         for (int probe = 0; probe < MAX_PROBES; probe++) {
             int index = (slot + probe) & TABLE_MASK;
-            if (SLOT_GENERATIONS[index] != generation || BOX_KEYS[index] == box) {
+            Box cachedBox = BOX_KEYS[index];
+            if (SLOT_GENERATIONS[index] != generation
+                || cachedBox == box
+                || cachedBox.equals(box)) {
                 SLOT_GENERATIONS[index] = generation;
                 BOX_KEYS[index] = box;
                 VISIBILITY_RESULTS[index] = visible;
@@ -177,7 +181,7 @@ public final class FrustumVisibilityCache {
     }
 
     private static int firstSlot(Box box) {
-        int hash = System.identityHashCode(box);
+        int hash = box.hashCode();
         hash ^= hash >>> 16;
         return hash & TABLE_MASK;
     }
