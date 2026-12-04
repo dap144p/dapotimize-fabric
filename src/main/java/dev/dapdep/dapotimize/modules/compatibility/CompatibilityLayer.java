@@ -16,7 +16,21 @@ public final class CompatibilityLayer {
         "modernfix",
         "entityculling",
         "moreculling",
-        "dynamic_fps"
+        "dynamic_fps",
+        "canvas",
+        "vulkanmod",
+        "optifabric"
+    );
+
+    private static final List<String> FRUSTUM_CACHE_CONFLICT_MODS = List.of(
+        "sodium",
+        "iris",
+        "immediatelyfast",
+        "entityculling",
+        "moreculling",
+        "canvas",
+        "vulkanmod",
+        "optifabric"
     );
 
     private static List<String> detectedMods = List.of();
@@ -38,6 +52,15 @@ public final class CompatibilityLayer {
 
     public static String summary() {
         return detectedMods.isEmpty() ? "no known optimization mods detected" : String.join(", ", detectedMods);
+    }
+
+    public static boolean canUseVanillaFrustumCache() {
+        for (String modId : FRUSTUM_CACHE_CONFLICT_MODS) {
+            if (detectedMods.contains(modId)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static List<String> detectedMods() {
