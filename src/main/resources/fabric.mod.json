@@ -3,7 +3,7 @@
   "id": "dapotimize",
   "version": "${version}",
   "name": "Dapotimize",
-  "description": "Client-side performance optimizations for Minecraft Java Edition.",
+  "description": "Client-side performance profiles, particle budgeting, and lightweight performance diagnostics for Minecraft.",
   "authors": [
     "dap144p"
   ],
@@ -14,8 +14,14 @@
   "entrypoints": {
     "main": [
       "dev.dapdep.dapotimize.Dapotimize"
+    ],
+    "client": [
+      "dev.dapdep.dapotimize.client.DapotimizeClient"
     ]
   },
+  "mixins": [
+    "dapotimize.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "1.21.8",

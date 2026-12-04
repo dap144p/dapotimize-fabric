@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.dapdep.dapotimize.mixin.client",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "dapotimize-refmap.json",
+  "client": [
+    "ParticleManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
