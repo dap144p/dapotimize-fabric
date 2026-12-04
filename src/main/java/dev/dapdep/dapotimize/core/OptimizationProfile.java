@@ -45,18 +45,7 @@ public enum OptimizationProfile {
         true,
         2000
     ),
-    STRESS_TEST(
-        "stress_test",
-        12,
-        8,
-        5,
-        1.5,
-        ParticlesMode.ALL,
-        CloudRenderMode.FANCY,
-        GraphicsMode.FANCY,
-        true,
-        2500
-    );
+    STRESS_TEST("stress_test", 5000);
 
     private final String id;
     private final int viewDistance;
@@ -68,6 +57,7 @@ public enum OptimizationProfile {
     private final GraphicsMode graphicsMode;
     private final boolean entityShadows;
     private final int particleBudgetPerTick;
+    private final boolean appliesVideoOptions;
 
     OptimizationProfile(
         String id,
@@ -91,6 +81,21 @@ public enum OptimizationProfile {
         this.graphicsMode = graphicsMode;
         this.entityShadows = entityShadows;
         this.particleBudgetPerTick = particleBudgetPerTick;
+        this.appliesVideoOptions = true;
+    }
+
+    private OptimizationProfile(String id, int particleBudgetPerTick) {
+        this.id = id;
+        this.viewDistance = 0;
+        this.simulationDistance = 0;
+        this.biomeBlendRadius = 0;
+        this.entityDistanceScaling = 0.0;
+        this.particleMode = ParticlesMode.ALL;
+        this.cloudMode = CloudRenderMode.OFF;
+        this.graphicsMode = GraphicsMode.FAST;
+        this.entityShadows = false;
+        this.particleBudgetPerTick = particleBudgetPerTick;
+        this.appliesVideoOptions = false;
     }
 
     public String id() {
@@ -131,6 +136,10 @@ public enum OptimizationProfile {
 
     public int particleBudgetPerTick() {
         return particleBudgetPerTick;
+    }
+
+    public boolean appliesVideoOptions() {
+        return appliesVideoOptions;
     }
 
     public static Optional<OptimizationProfile> find(String id) {

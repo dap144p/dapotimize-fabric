@@ -3,15 +3,16 @@
 ## 0.1.0-alpha.7 — Minecraft 1.21.8
 
 ### Added
-- Device Stress Test profile tuned for the Redmi 9C and MJ Launcher, with 12 render chunks, 8 simulation chunks, 150% entity distance, all particles, Fancy graphics/clouds, and a bounded 2,500-particle per-tick budget.
+- Device Stress Test profile for Redmi 9C and MJ Launcher that preserves all current Minecraft video options and `options.txt` values (including custom/LOD/high settings).
 - Enabled the existing bounded vanilla Frustum visibility cache for the Device Stress Test profile when no known renderer/culling conflict is detected.
 
 ### Changed
-- Kept adaptive view-distance control and distant block-entity visual culling restricted to Low End; the stress profile holds its configured test settings.
+- Stress Test changes no Minecraft video options and does not write `options.txt`; it activates the existing render-thread/frustum cache and sets Dapotimize's internal particle-spawn ceiling to 5,000 per client tick.
+- Kept adaptive view-distance control and distant block-entity visual culling restricted to Low End.
 - Updated build metadata and in-game status to `0.1.0-alpha.7`.
 
 ### Compatibility
-- Uses the existing Fancy graphics path rather than forcing Fabulous mode on the GL4ES/OpenGL ES launcher path.
+- Preserves the user's active graphics mode rather than forcing Fancy or Fabulous on the GL4ES/OpenGL ES launcher path.
 - Vanilla frustum and section-occlusion checks remain authoritative; no gameplay ticks, packets, world data, or server state are modified.
 
 ## 0.1.0-alpha.6 — Minecraft 1.21.8

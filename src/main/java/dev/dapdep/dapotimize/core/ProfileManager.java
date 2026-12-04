@@ -25,6 +25,20 @@ public final class ProfileManager {
             return false;
         }
 
+        DapotimizeConfig config = ConfigManager.get();
+        if (!profile.appliesVideoOptions()) {
+            config.activeProfile = profile.id();
+            config.particleBudgetPerTick = profile.particleBudgetPerTick();
+            LoadingOptimizer.resetAdaptiveController();
+            FrustumVisibilityCache.reset();
+            ConfigManager.save();
+            Dapotimize.LOGGER.info(
+                "Enabled optimization-only profile '{}'; preserving all Minecraft video options.",
+                profile.id()
+            );
+            return true;
+        }
+
         RenderingOptimizer.apply(client.options, profile);
         WorldOptimizer.apply(client.options, profile);
         EntityOptimizer.apply(client.options, profile);
@@ -32,7 +46,6 @@ public final class ProfileManager {
         TickOptimizer.apply(client.options, profile);
         LoadingOptimizer.apply(client.options, profile);
 
-        DapotimizeConfig config = ConfigManager.get();
         config.activeProfile = profile.id();
         config.particleBudgetPerTick = profile.particleBudgetPerTick();
         FrustumVisibilityCache.reset();
