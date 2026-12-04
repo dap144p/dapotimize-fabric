@@ -3,7 +3,7 @@
   "id": "dapotimize",
   "version": "${version}",
   "name": "Dapotimize",
-  "description": "Client-side rendering culling, particle budgeting, and lightweight performance diagnostics for Minecraft.",
+  "description": "Client-side rendering culling, sky-color memoization, particle budgeting, and lightweight performance diagnostics for Minecraft.",
   "authors": [
     "dap144p"
   ],

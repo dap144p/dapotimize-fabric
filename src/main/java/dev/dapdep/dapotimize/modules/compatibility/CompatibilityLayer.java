@@ -18,6 +18,7 @@ public final class CompatibilityLayer {
         "moreculling",
         "dynamic_fps",
         "canvas",
+        "polytone",
         "vulkanmod",
         "optifabric"
     );
@@ -61,6 +62,10 @@ public final class CompatibilityLayer {
             }
         }
         return true;
+    }
+
+    public static boolean canUseSkyColorCache() {
+        return !detectedMods.contains("polytone");
     }
 
     public static List<String> detectedMods() {

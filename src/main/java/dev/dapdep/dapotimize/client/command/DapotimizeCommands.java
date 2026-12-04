@@ -6,6 +6,7 @@ import dev.dapdep.dapotimize.core.PerformanceMonitor;
 import dev.dapdep.dapotimize.modules.blockentity.BlockEntityOptimizer;
 import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
 import dev.dapdep.dapotimize.modules.memory.MemoryOptimizer;
+import dev.dapdep.dapotimize.modules.rendering.SkyColorCache;
 import dev.dapdep.dapotimize.modules.world.FrustumVisibilityCache;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -32,15 +33,17 @@ public final class DapotimizeCommands {
     private static int reload() {
         ConfigManager.reload();
         FrustumVisibilityCache.reset();
+        SkyColorCache.reset();
         feedback("Dapotimize configuration reloaded.");
         return 1;
     }
 
     private static int status() {
-        feedback("Dapotimize 0.1.0-alpha.7 | Automatic optimizations");
+        feedback("Dapotimize 0.1.0-alpha.8 | Automatic optimizations");
         feedback("Client tick: " + PerformanceMonitor.tickSummary());
         feedback("World render phase: " + PerformanceMonitor.worldRenderSummary());
         feedback(FrustumVisibilityCache.status());
+        feedback(SkyColorCache.status());
         feedback("Block entities culled: " + BlockEntityOptimizer.culledThisSession());
         feedback("Particle budget: " + ConfigManager.get().particleBudgetPerTick + " new particles/tick.");
         feedback("Heap: " + MemoryOptimizer.heapSummary());

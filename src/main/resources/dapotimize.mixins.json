@@ -6,7 +6,8 @@
   "client": [
     "ParticleManagerMixin",
     "BlockEntityRenderDispatcherMixin",
-    "FrustumVisibilityMixin"
+    "FrustumVisibilityMixin",
+    "ClientWorldSkyColorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

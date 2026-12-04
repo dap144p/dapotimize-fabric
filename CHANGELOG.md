@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.0-alpha.8 — Minecraft 1.21.8
+
+### Added
+- Added a fixed-size, exact-input cache for repeated ClientWorld.getSkyColor calls within the same world-render frame.
+- Added sky-color cache hit/query diagnostics to /dapotimize status.
+- Added a compatibility bypass when Polytone is detected.
+
+### Changed
+- Sky-color cache entries are cleared at each render-frame boundary and are only reused for the same ClientWorld, exact camera coordinates, and exact tick progress.
+- Updated the build and in-game status version to 0.1.0-alpha.8.
+
+### Removed
+- No existing gameplay features or player settings were removed.
+
+### Compatibility
+- The cache reuses only an already-computed vanilla color result; it does not replace biome sampling or modify sky-color values.
+- The cache is render-thread-only, allocates no per-query key objects, and is bypassed for the known Polytone compatibility case.
+- Lightmap calculation, Minecraft options, gameplay ticks, packets, and server state are unchanged.
+
 ## 0.1.0-alpha.7 — Minecraft 1.21.8
 
 ### Removed
