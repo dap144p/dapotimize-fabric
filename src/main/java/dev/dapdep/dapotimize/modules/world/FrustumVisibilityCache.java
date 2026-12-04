@@ -89,7 +89,7 @@ public final class FrustumVisibilityCache {
                 return -1;
             }
             Box cachedBox = BOX_KEYS[index];
-            if (sameBounds(cachedBox, box)) {
+            if (cachedBox != null && sameBounds(cachedBox, box)) {
                 frameHits++;
                 totalHits++;
                 return VISIBILITY_RESULTS[index] ? 1 : 0;
@@ -111,7 +111,7 @@ public final class FrustumVisibilityCache {
             int index = (slot + probe) & TABLE_MASK;
             Box cachedBox = BOX_KEYS[index];
             if (SLOT_GENERATIONS[index] != generation
-                || sameBounds(cachedBox, box)) {
+                || (cachedBox != null && sameBounds(cachedBox, box))) {
                 SLOT_GENERATIONS[index] = generation;
                 BOX_KEYS[index] = box;
                 VISIBILITY_RESULTS[index] = visible;
