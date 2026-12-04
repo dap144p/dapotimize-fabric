@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.0-alpha.6 — Minecraft 1.21.8
+
+### Added
+- Value-based Frustum visibility cache keys for immutable Box instances with identical coordinates.
+- Frustum cache invalidation when `coverBoxAroundSetPosition` changes the frustum coverage position.
+
+### Changed
+- Replaced identity-only Box lookup with the Box value hash/equality contract, allowing separately created boxes with exactly equal bounds to reuse a same-frame result.
+- Preserved the fixed 1024-entry table, eight-probe bound, Low End-only activation, render-thread restriction, and low-hit-rate auto-disable.
+- Updated the build and in-game status version to `0.1.0-alpha.6`.
+
+### Compatibility
+- Vanilla `Frustum.isVisible` remains authoritative on cache misses and bypass paths.
+- No section visibility graph, chunk data, block entities, gameplay ticks, packets, or server state are modified.
+
 ## 0.1.0-alpha.5 — Minecraft 1.21.8
 
 ### Added

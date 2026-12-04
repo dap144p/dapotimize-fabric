@@ -88,7 +88,8 @@ public final class FrustumVisibilityCache {
             if (SLOT_GENERATIONS[index] != generation) {
                 return -1;
             }
-            if (BOX_KEYS[index] == box) {
+            Box cachedBox = BOX_KEYS[index];
+            if (cachedBox != null && sameBounds(cachedBox, box)) {
                 frameHits++;
                 totalHits++;
                 return VISIBILITY_RESULTS[index] ? 1 : 0;
@@ -108,7 +109,9 @@ public final class FrustumVisibilityCache {
         int slot = firstSlot(box);
         for (int probe = 0; probe < MAX_PROBES; probe++) {
             int index = (slot + probe) & TABLE_MASK;
-            if (SLOT_GENERATIONS[index] != generation || BOX_KEYS[index] == box) {
+            Box cachedBox = BOX_KEYS[index];
+            if (SLOT_GENERATIONS[index] != generation
+                || (cachedBox != null && sameBounds(cachedBox, box))) {
                 SLOT_GENERATIONS[index] = generation;
                 BOX_KEYS[index] = box;
                 VISIBILITY_RESULTS[index] = visible;
@@ -176,10 +179,25 @@ public final class FrustumVisibilityCache {
         }
     }
 
+    private static boolean sameBounds(Box first, Box second) {
+        return Double.doubleToLongBits(first.minX) == Double.doubleToLongBits(second.minX)
+            && Double.doubleToLongBits(first.minY) == Double.doubleToLongBits(second.minY)
+            && Double.doubleToLongBits(first.minZ) == Double.doubleToLongBits(second.minZ)
+            && Double.doubleToLongBits(first.maxX) == Double.doubleToLongBits(second.maxX)
+            && Double.doubleToLongBits(first.maxY) == Double.doubleToLongBits(second.maxY)
+            && Double.doubleToLongBits(first.maxZ) == Double.doubleToLongBits(second.maxZ);
+    }
+
     private static int firstSlot(Box box) {
-        int hash = System.identityHashCode(box);
-        hash ^= hash >>> 16;
-        return hash & TABLE_MASK;
+        long hash = Double.doubleToLongBits(box.minX);
+        hash = 31L * hash + Double.doubleToLongBits(box.minY);
+        hash = 31L * hash + Double.doubleToLongBits(box.minZ);
+        hash = 31L * hash + Double.doubleToLongBits(box.maxX);
+        hash = 31L * hash + Double.doubleToLongBits(box.maxY);
+        hash = 31L * hash + Double.doubleToLongBits(box.maxZ);
+        int mixed = (int) (hash ^ (hash >>> 32));
+        mixed ^= mixed >>> 16;
+        return mixed & TABLE_MASK;
     }
 
     private static void clearEntries() {

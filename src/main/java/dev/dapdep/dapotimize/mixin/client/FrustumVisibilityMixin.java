@@ -49,6 +49,14 @@ public abstract class FrustumVisibilityMixin {
     }
 
     @Inject(
+        method = "coverBoxAroundSetPosition(I)Lnet/minecraft/client/render/Frustum;",
+        at = @At("HEAD")
+    )
+    private void dapotimize$invalidateOnFrustumCoverageChange(int boxSize, CallbackInfo ci) {
+        FrustumVisibilityCache.invalidate((Frustum) (Object) this);
+    }
+
+    @Inject(
         method = "init(Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V",
         at = @At("HEAD")
     )
