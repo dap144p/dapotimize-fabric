@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.0-alpha.4 — Minecraft 1.21.8
+
+### Added
+- Adaptive Low End view distance controller bounded between 4 and 6 chunks.
+- p95 accessors and sample counts for client tick and world-render timing data.
+- Adaptive controller status and timing output in `/dapotimize status`.
+
+### Changed
+- Low End view distance is reduced one chunk when recent client tick p95 reaches 50 ms or world-render p95 reaches 35 ms.
+- View distance recovers one chunk only after three consecutive healthy evaluation windows.
+- Adaptive evaluation waits for sufficient timing samples and only runs while a world is loaded with the Low End profile.
+- The adaptive controller resets on profile changes, world transitions, and restoring the Off profile.
+- Updated the Loading Optimizer description and README coverage for Chunk Rendering.
+- Updated the build version to `0.1.0-alpha.4`.
+
+### Removed
+- No existing gameplay features, block/entity data, packets, or player settings were removed.
+
 ## 0.1.0-alpha.3 — Minecraft 1.21.8
 
 ### Added

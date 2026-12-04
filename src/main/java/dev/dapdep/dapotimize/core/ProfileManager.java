@@ -50,6 +50,7 @@ public final class ProfileManager {
 
     public static void restoreOriginal(MinecraftClient client) {
         DapotimizeConfig config = ConfigManager.get();
+        LoadingOptimizer.resetAdaptiveController();
         if (config.originalOptions != null) {
             config.originalOptions.restore(client.options);
             client.options.write();

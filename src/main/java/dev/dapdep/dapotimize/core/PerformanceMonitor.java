@@ -50,6 +50,22 @@ public final class PerformanceMonitor {
         return summary(WORLD_RENDER_SAMPLES, renderCount);
     }
 
+    public static double tickP95Millis() {
+        return percentile95(TICK_SAMPLES, tickCount);
+    }
+
+    public static double worldRenderP95Millis() {
+        return percentile95(WORLD_RENDER_SAMPLES, renderCount);
+    }
+
+    public static int tickSampleCount() {
+        return tickCount;
+    }
+
+    public static int worldRenderSampleCount() {
+        return renderCount;
+    }
+
     private static void record(double[] target, long nanos, boolean tick) {
         double millis = nanos / 1_000_000.0;
         if (tick) {
@@ -71,16 +87,25 @@ public final class PerformanceMonitor {
         double total = 0.0;
         for (int i = 0; i < count; i++) {
             total += values[i];
-            SORT_BUFFER[i] = values[i];
         }
-        Arrays.sort(SORT_BUFFER, 0, count);
-        int p95Index = Math.min(count - 1, (int) Math.ceil(count * 0.95) - 1);
+        double p95 = percentile95(values, count);
         return String.format(
             java.util.Locale.ROOT,
             "avg %.2f ms / p95 %.2f ms (%d samples)",
             total / count,
-            SORT_BUFFER[Math.max(0, p95Index)],
+            p95,
             count
         );
+    }
+
+    private static double percentile95(double[] values, int count) {
+        if (count == 0) {
+            return -1.0;
+        }
+
+        System.arraycopy(values, 0, SORT_BUFFER, 0, count);
+        Arrays.sort(SORT_BUFFER, 0, count);
+        int p95Index = Math.min(count - 1, (int) Math.ceil(count * 0.95) - 1);
+        return SORT_BUFFER[Math.max(0, p95Index)];
     }
 }

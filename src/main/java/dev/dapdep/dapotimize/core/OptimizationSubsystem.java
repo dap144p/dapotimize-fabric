@@ -7,7 +7,7 @@ public enum OptimizationSubsystem {
     MEMORY("memory", "Memory Optimizer", "Fixed-size performance samples and observational heap diagnostics; no forced garbage collection."),
     PARTICLE("particle", "Particle Optimizer", "Vanilla particle mode and a bounded per-client-tick particle spawn budget."),
     TICK("tick", "Tick Optimizer", "Simulation-distance profile and client tick-time diagnostics without skipping gameplay ticks."),
-    LOADING("loading", "Loading Optimizer", "View-distance profile and startup/world-transition diagnostics."),
+    LOADING("loading", "Loading Optimizer", "Profile view distance and bounded adaptive view-distance control for Low End."),
     COMPATIBILITY("compatibility", "Compatibility Layer", "Detection/reporting of common rendering and optimization mods; no invasive compatibility patches.");
 
     private final String id;
