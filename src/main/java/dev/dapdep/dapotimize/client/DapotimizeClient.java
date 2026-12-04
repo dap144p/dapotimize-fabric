@@ -23,7 +23,10 @@ public final class DapotimizeClient implements ClientModInitializer {
             PerformanceMonitor.beginTick();
             ParticleOptimizer.beginClientTick();
         });
-        ClientTickEvents.END_CLIENT_TICK.register(client -> PerformanceMonitor.endTick());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            PerformanceMonitor.endTick();
+            LoadingOptimizer.onClientTick(client);
+        });
 
         WorldRenderEvents.START.register(context -> PerformanceMonitor.beginWorldRender());
         WorldRenderEvents.END.register(context -> PerformanceMonitor.endWorldRender());
