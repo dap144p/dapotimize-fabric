@@ -5,7 +5,8 @@
   "refmap": "dapotimize-refmap.json",
   "client": [
     "ParticleManagerMixin",
-    "BlockEntityRenderDispatcherMixin"
+    "BlockEntityRenderDispatcherMixin",
+    "FrustumVisibilityMixin"
   ],
   "injectors": {
     "defaultRequire": 1
