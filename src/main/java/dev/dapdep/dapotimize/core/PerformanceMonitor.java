@@ -6,6 +6,7 @@ public final class PerformanceMonitor {
     private static final int CAPACITY = 120;
     private static final double[] TICK_SAMPLES = new double[CAPACITY];
     private static final double[] WORLD_RENDER_SAMPLES = new double[CAPACITY];
+    private static final double[] SORT_BUFFER = new double[CAPACITY];
 
     private static long tickStartNanos;
     private static long worldRenderStartNanos;
@@ -68,18 +69,17 @@ public final class PerformanceMonitor {
         }
 
         double total = 0.0;
-        double[] sorted = new double[count];
         for (int i = 0; i < count; i++) {
             total += values[i];
-            sorted[i] = values[i];
+            SORT_BUFFER[i] = values[i];
         }
-        Arrays.sort(sorted);
+        Arrays.sort(SORT_BUFFER, 0, count);
         int p95Index = Math.min(count - 1, (int) Math.ceil(count * 0.95) - 1);
         return String.format(
             java.util.Locale.ROOT,
             "avg %.2f ms / p95 %.2f ms (%d samples)",
             total / count,
-            sorted[Math.max(0, p95Index)],
+            SORT_BUFFER[Math.max(0, p95Index)],
             count
         );
     }
