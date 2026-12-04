@@ -1,32 +1,51 @@
 # Dapotimize
 
-Dapotimize is a client-side Minecraft performance utility mod for Fabric. Its first target is Minecraft 1.21.8.
+Dapotimize is a client-side Minecraft performance mod for Fabric. The current supported target is Minecraft 1.21.8 with Java 21.
 
-The Alpha branch focuses on configurable vanilla performance profiles, a bounded particle spawn budget, and lightweight diagnostics. It deliberately avoids replacing Minecraft's world simulation or forcing garbage collection.
+The project prioritizes stable frame pacing, lower client-side workload, and compatibility with normal gameplay. It does not skip authoritative game ticks, discard gameplay packets, or force garbage collection to create artificial performance gains.
 
-## Alpha 0.1.0-alpha.2
+## Alpha 0.1.0-alpha.3
 
-### Implemented
+### Optimization modules
 
-| Subsystem | Alpha functionality |
+| Module | Implemented behavior |
 | --- | --- |
-| Rendering Optimizer | Applies graphics mode, cloud mode, and entity-shadow profile settings. |
-| World Optimizer | Controls biome-blend radius. |
-| Entity Optimizer | Controls vanilla entity-distance scaling. |
-| Memory Optimizer | Reports JVM heap use without calling `System.gc()`. |
-| Particle Optimizer | Applies vanilla particle mode and enforces a per-client-tick particle spawn budget. |
-| Tick Optimizer | Controls simulation distance and records client tick duration. |
-| Loading Optimizer | Controls view distance and records startup/world-transition diagnostics. |
-| Compatibility Layer | Detects common Fabric performance and rendering mods for compatibility reporting. |
+| Rendering Optimizer | Applies graphics mode, cloud mode, and entity-shadow settings from the active profile. |
+| World Optimizer | Controls biome blending; chunk loading distance is configured by Loading Optimizer. |
+| Entity Optimizer | Applies vanilla entity render-distance scaling. |
+| Memory Optimizer | Reports JVM heap use and uses fixed-size timing buffers without allocating a new sort array for each status query. |
+| Particle Optimizer | Applies vanilla particle settings and enforces a bounded client particle-spawn budget per tick. |
+| Tick Optimizer | Applies the selected simulation-distance setting and records client tick duration. It does not skip entity or block ticks. |
+| Loading Optimizer | Applies view distance and records startup/world-transition diagnostics. |
+| Compatibility Layer | Detects known rendering/performance mods and reports them; it does not patch or disable other mods. |
+
+### Coverage of the 12 target areas
+
+| Target area | Current Alpha coverage | Boundary |
+| --- | --- | --- |
+| 1. Rendering | Graphics, clouds, shadows, and entity-distance profile settings. | No replacement renderer or GPU backend. |
+| 2. Chunk Rendering | Profile-based view distance controls the amount of client world data rendered. | Vanilla chunk meshing and upload scheduling are retained. |
+| 3. Chunk Culling | Uses Minecraft's existing frustum and section-visibility culling. | No custom occlusion algorithm is injected. |
+| 4. Entity Rendering | Entity-distance scaling plus vanilla frustum checks. | Entity models and renderers remain compatible with vanilla/modded renderers. |
+| 5. Entity Ticking | Simulation-distance setting is profile-controlled. | Actual AI, collision, and authoritative entity ticking remain server-controlled. |
+| 6. Block Entity | Low End profile skips distant block-entity visuals beyond 40 blocks. | Block entities still exist, update, and synchronize normally; only their client rendering is distance-limited. |
+| 7. Lighting Engine | Vanilla lighting propagation is preserved. | The lighting engine is not replaced or throttled because doing so can create stale light and visual inconsistencies. |
+| 8. Particle Rendering | Particle mode plus a per-client-tick spawn budget. | Existing particles are not forcibly deleted. |
+| 9. Memory Management | Fixed-size performance samples and observational heap reporting. | No forced GC, unsafe object pooling, or claim of lower total heap use. |
+| 10. Game Logic | Client tick timing and profile-based simulation-distance setting. | Block updates, collision, and server game logic are not skipped or rewritten. |
+| 11. UI Rendering | UI remains vanilla and is included in the overall client render workload. | No HUD elements or chat updates are suppressed. |
+| 12. Networking | View/simulation settings can reduce requested world workload where the server honors them. | Packets are not dropped, delayed, or rewritten; server networking remains authoritative. |
+
+The table distinguishes active Dapotimize behavior from the vanilla systems intentionally retained for correctness. It is not a claim that all 12 areas have custom replacement engines.
 
 ### Profiles
 
 - **Balanced:** moderate reductions to render distance, biome blending, entity distance, particles, and cloud/shadow cost.
-- **Low End:** lower view/simulation distance, minimal particles, reduced entity distance, and clouds off.
-- **Visual:** restores higher visual settings while retaining a generous particle budget.
+- **Low End:** lower view/simulation distance, minimal particles, reduced entity distance, clouds off, and a 40-block block-entity visual distance cap.
+- **Visual:** higher visual settings with a larger particle budget.
 - **Off:** restores the video-option snapshot captured before Dapotimize first applied a profile.
 
-The default profile is **Balanced**. The original video settings are saved in `config/dapotimize.json` so they can be restored with the Off profile.
+The default profile is **Balanced**. Original supported video settings are stored in `config/dapotimize.json` and restored by the Off profile.
 
 ## In-game commands
 
@@ -40,7 +59,7 @@ The default profile is **Balanced**. The original video settings are saved in `c
 /dapotimize reload
 ```
 
-The status command reports client tick timings, world-render-phase timings, JVM heap use, and detected compatibility mods. World-render timings are not whole-frame timings and must not be interpreted as FPS.
+The status command reports client tick timings, world-render-phase timings, low-end block entities culled, JVM heap use, and detected compatibility mods. World-render timings are not whole-frame timings and must not be interpreted as FPS. The block-entity counter is cumulative for the current client session.
 
 ## Build
 
@@ -61,21 +80,22 @@ dapotimize-fabric-[build-version]-[game-version].jar
 Example:
 
 ```
-dapotimize-fabric-0.1.0-alpha.2-1.21.8.jar
+dapotimize-fabric-0.1.0-alpha.3-1.21.8.jar
 ```
 
-GitHub Actions builds the mod on pushes and pull requests and uploads the JAR as a workflow artifact.
+GitHub Actions builds the mod on pushes to `main` and pull requests, then uploads the remapped JAR as a workflow artifact.
 
 ## Compatibility and limitations
 
-- The current supported baseline is Minecraft 1.21.8, Fabric Loader, and Java 21.
-- Profiles modify ordinary Minecraft video options. They do not rewrite entity AI, collision, lighting propagation, block updates, or server tick logic.
+- Supported baseline: Minecraft 1.21.8, Fabric Loader 0.20.1, Fabric API, and Java 21.
+- Dapotimize is currently client-only. Server-authoritative AI, collision, block updates, lighting propagation, and networking are not modified by this client mod.
 - The particle budget limits newly added client particles per client tick; it does not delete existing particles.
-- Heap reporting is observational only. Dapotimize does not force garbage collection or attempt to manage the JVM heap.
+- Low End block-entity culling affects visuals only and does not remove block entities or their updates.
+- Heap reporting is observational. Dapotimize does not force garbage collection or claim to reduce the configured JVM heap.
 - The compatibility scan reports known mods. It is not a guarantee of compatibility with every mod combination.
-- Additional 1.21.x game versions require separate dependency, mapping, and runtime validation.
-- Performance gains must be measured on target hardware. No FPS increase is claimed without repeatable testing.
+- Additional Minecraft versions require separate dependency, mapping, and runtime validation.
+- Performance gains must be measured on target hardware. No FPS increase is claimed without repeatable tests.
 
 ## Development structure
 
-Subsystem code is organized under `src/main/java/dev/dapdep/dapotimize/modules/`. Shared configuration, profiles, and diagnostics live under `core/`.
+Subsystem code is organized under `src/main/java/dev/dapdep/dapotimize/modules/`. Mixins are under `mixin/client/`; shared configuration, profiles, and diagnostics live under `core/`.
