@@ -2,10 +2,11 @@ package dev.dapdep.dapotimize.core;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import dev.dapdep.dapotimize.Dapotimize;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -23,12 +24,17 @@ public final class ConfigManager {
     private ConfigManager() {
     }
 
-    public static DapotimizeConfig load(MinecraftClient client) {
+    public static DapotimizeConfig load() {
         if (Files.exists(CONFIG_PATH)) {
             try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
-                DapotimizeConfig loaded = GSON.fromJson(reader, DapotimizeConfig.class);
+                JsonObject stored = JsonParser.parseReader(reader).getAsJsonObject();
+                boolean legacyProfileConfig = stored.has("activeProfile") || stored.has("originalOptions");
+                DapotimizeConfig loaded = GSON.fromJson(stored, DapotimizeConfig.class);
                 config = loaded == null ? new DapotimizeConfig() : loaded;
-            } catch (IOException | JsonParseException exception) {
+                if (legacyProfileConfig) {
+                    config.particleBudgetPerTick = DapotimizeConfig.DEFAULT_PARTICLE_BUDGET_PER_TICK;
+                }
+            } catch (IOException | JsonParseException | IllegalStateException exception) {
                 Dapotimize.LOGGER.error("Could not read Dapotimize configuration; using defaults.", exception);
                 config = new DapotimizeConfig();
             }
@@ -36,13 +42,13 @@ public final class ConfigManager {
             config = new DapotimizeConfig();
         }
 
-        normalize(client);
+        normalize();
         save();
         return config;
     }
 
-    public static DapotimizeConfig reload(MinecraftClient client) {
-        return load(client);
+    public static DapotimizeConfig reload() {
+        return load();
     }
 
     public static DapotimizeConfig get() {
@@ -60,13 +66,7 @@ public final class ConfigManager {
         }
     }
 
-    private static void normalize(MinecraftClient client) {
-        if (config.activeProfile == null || config.activeProfile.isBlank()) {
-            config.activeProfile = "balanced";
-        }
+    private static void normalize() {
         config.particleBudgetPerTick = Math.max(0, Math.min(config.particleBudgetPerTick, 5000));
-        if (config.originalOptions == null) {
-            config.originalOptions = DapotimizeConfig.OptionsSnapshot.capture(client.options);
-        }
     }
 }

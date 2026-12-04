@@ -1,6 +1,5 @@
 package dev.dapdep.dapotimize.modules.world;
 
-import dev.dapdep.dapotimize.core.ConfigManager;
 import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.util.math.Box;
@@ -144,9 +143,6 @@ public final class FrustumVisibilityCache {
         if (!CompatibilityLayer.canUseVanillaFrustumCache()) {
             return "Chunk visibility cache: bypassed (third-party renderer/culling mod detected).";
         }
-        if (!"low_end".equalsIgnoreCase(ConfigManager.get().activeProfile)) {
-            return "Chunk visibility cache: inactive (Low End profile only).";
-        }
         if (disabledForLowHitRate) {
             return String.format(
                 Locale.ROOT,
@@ -168,8 +164,7 @@ public final class FrustumVisibilityCache {
     }
 
     private static boolean isEligible() {
-        return "low_end".equalsIgnoreCase(ConfigManager.get().activeProfile)
-            && CompatibilityLayer.canUseVanillaFrustumCache();
+        return CompatibilityLayer.canUseVanillaFrustumCache();
     }
 
     private static void selectFrustum(Frustum frustum) {
