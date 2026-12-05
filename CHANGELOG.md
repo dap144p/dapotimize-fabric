@@ -1,3 +1,16 @@
+# Changelog
+
+## 0.1.0-alpha.14 — Minecraft 1.21.8
+
+### Changed
+- Increased the initial Minecraft `DynamicUniforms` transform-buffer capacity from 2 to 256 entries to avoid repeated growth observed when entering a busy server area.
+- Preserved vanilla buffer growth for frames requiring more than 256 entries; entity rendering and draw calls are not skipped.
+- Updated the mod and in-game status version to 0.1.0-alpha.14.
+
+### Compatibility
+- The change affects only the initial allocation passed to Minecraft's `DynamicUniformStorage` for dynamic transforms.
+- It does not reduce steady-state rendering work or claim a sustained FPS improvement without MJ Launcher + LTW testing.
+
 ## 0.1.0-alpha.13 — Minecraft 1.21.8
 
 ### Fixed
@@ -11,8 +24,6 @@
 ### Compatibility
 - The vanilla renderer, chunk-section visibility graph, chunk-section intersection checks, entity ticking, gameplay behavior, and player settings remain unchanged.
 - This conservative change addresses cached negative-visibility risk; runtime flicker and FPS still require verification in MJ Launcher + LTW on the target device.
-
-# Changelog
 
 ## 0.1.0-alpha.12 — Minecraft 1.21.8
 
