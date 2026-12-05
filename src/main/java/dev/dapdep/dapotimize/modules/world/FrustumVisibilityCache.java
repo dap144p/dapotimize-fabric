@@ -12,9 +12,9 @@ public final class FrustumVisibilityCache {
     private static final int TABLE_SIZE = 1024;
     private static final int TABLE_MASK = TABLE_SIZE - 1;
     private static final int MAX_PROBES = 8;
-    private static final int MINIMUM_FRAME_QUERIES = 256;
-    private static final int LOW_HIT_RATE_PERCENT = 1;
-    private static final int LOW_HIT_RATE_FRAMES_TO_DISABLE = 5;
+    private static final int MINIMUM_FRAME_QUERIES = 128;
+    private static final int LOW_HIT_RATE_PERCENT = 5;
+    private static final int LOW_HIT_RATE_FRAMES_TO_DISABLE = 2;
 
     private static final double[] MIN_X = new double[TABLE_SIZE];
     private static final double[] MIN_Y = new double[TABLE_SIZE];
@@ -113,7 +113,8 @@ public final class FrustumVisibilityCache {
     }
 
     public static void store(Frustum frustum, Box box, boolean visible) {
-        if (!frameActive || Thread.currentThread() != renderThread) {
+        // Negative visibility results always fall through to the vanilla Frustum test.
+        if (!visible || !frameActive || Thread.currentThread() != renderThread) {
             return;
         }
 
@@ -159,15 +160,15 @@ public final class FrustumVisibilityCache {
 
     public static String status() {
         if (!ConfigManager.get().frustumCacheEnabled) {
-            return "Chunk visibility cache: disabled in Dapotimize settings.";
+            return "Entity bounding-box visibility cache: disabled in Dapotimize settings.";
         }
         if (!CompatibilityLayer.canUseVanillaFrustumCache()) {
-            return "Chunk visibility cache: bypassed (third-party renderer/culling mod detected).";
+            return "Entity bounding-box visibility cache: bypassed (third-party renderer/culling mod detected).";
         }
         if (disabledForLowHitRate) {
             return String.format(
                 Locale.ROOT,
-                "Chunk visibility cache: auto-disabled (low reuse rate; %d/%d hits).",
+                "Entity bounding-box visibility cache: auto-disabled (low reuse rate; %d/%d hits).",
                 totalHits,
                 totalQueries
             );
@@ -176,7 +177,7 @@ public final class FrustumVisibilityCache {
         double hitRate = totalQueries == 0L ? 0.0 : totalHits * 100.0 / totalQueries;
         return String.format(
             Locale.ROOT,
-            "Chunk visibility cache: %s; %d/%d hits (%.2f%%).",
+            "Entity bounding-box visibility cache: %s; %d/%d hits (%.2f%%).",
             frameActive ? "active" : "ready",
             totalHits,
             totalQueries,

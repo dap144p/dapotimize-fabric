@@ -1,3 +1,17 @@
+## 0.1.0-alpha.13 — Minecraft 1.21.8
+
+### Fixed
+- Frustum visibility reuse no longer stores or reuses negative (`not visible`) results. Negative checks always fall through to Minecraft's vanilla Frustum calculation.
+
+### Changed
+- Tightened low-reuse auto-disable to two consecutive frames with at least 128 checks per frame and a cache-hit rate below 5%.
+- Corrected diagnostics and documentation: the cache targets Box-based bounding-box visibility checks, not chunk-section culling.
+- Updated the build and in-game status version to 0.1.0-alpha.13.
+
+### Compatibility
+- The vanilla renderer, chunk-section visibility graph, chunk-section intersection checks, entity ticking, gameplay behavior, and player settings remain unchanged.
+- This conservative change addresses cached negative-visibility risk; runtime flicker and FPS still require verification in MJ Launcher + LTW on the target device.
+
 # Changelog
 
 ## 0.1.0-alpha.12 — Minecraft 1.21.8
