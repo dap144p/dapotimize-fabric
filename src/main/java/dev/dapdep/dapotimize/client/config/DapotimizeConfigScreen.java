@@ -27,7 +27,7 @@ public final class DapotimizeConfigScreen extends Screen {
         DapotimizeConfig config = ConfigManager.get();
         int buttonWidth = Math.min(340, Math.max(160, this.width - 32));
         int left = (this.width - buttonWidth) / 2;
-        int top = Math.max(26, (this.height - 10 * ROW_SPACING) / 2);
+        int top = Math.max(26, (this.height - 8 * ROW_SPACING) / 2);
 
         addOption(left, top, blockEntityCullingText(config), button -> {
             config.blockEntityCullingEnabled = !config.blockEntityCullingEnabled;
@@ -49,24 +49,16 @@ public final class DapotimizeConfigScreen extends Screen {
             config.entityOcclusionChecksPerTick = nextValue(config.entityOcclusionChecksPerTick, ENTITY_CHECK_BUDGETS);
             saveAndUpdate(button, entityChecksText(config));
         });
-        addOption(left, top + ROW_SPACING * 5, frustumCacheText(config), button -> {
-            config.frustumCacheEnabled = !config.frustumCacheEnabled;
-            saveAndUpdate(button, frustumCacheText(config));
-        });
-        addOption(left, top + ROW_SPACING * 6, skyColorCacheText(config), button -> {
-            config.skyColorCacheEnabled = !config.skyColorCacheEnabled;
-            saveAndUpdate(button, skyColorCacheText(config));
-        });
-        addOption(left, top + ROW_SPACING * 7, particleBudgetEnabledText(config), button -> {
+        addOption(left, top + ROW_SPACING * 5, particleBudgetEnabledText(config), button -> {
             config.particleBudgetEnabled = !config.particleBudgetEnabled;
             saveAndUpdate(button, particleBudgetEnabledText(config));
         });
-        addOption(left, top + ROW_SPACING * 8, particleBudgetText(config), button -> {
+        addOption(left, top + ROW_SPACING * 6, particleBudgetText(config), button -> {
             config.particleBudgetPerTick = nextValue(config.particleBudgetPerTick, PARTICLE_BUDGETS);
             saveAndUpdate(button, particleBudgetText(config));
         });
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Simpan dan Tutup"), button -> this.close())
-            .dimensions(left, top + ROW_SPACING * 9, buttonWidth, BUTTON_HEIGHT)
+            .dimensions(left, top + ROW_SPACING * 7, buttonWidth, BUTTON_HEIGHT)
             .build());
     }
 
@@ -79,9 +71,7 @@ public final class DapotimizeConfigScreen extends Screen {
     @Override
     public void close() {
         ConfigManager.save();
-        if (this.client != null) {
-            this.client.setScreen(this.parent);
-        }
+        if (this.client != null) this.client.setScreen(this.parent);
     }
 
     @Override
@@ -115,14 +105,6 @@ public final class DapotimizeConfigScreen extends Screen {
         return Text.literal("Pemeriksaan Entity per Tick: " + config.entityOcclusionChecksPerTick);
     }
 
-    private static Text frustumCacheText(DapotimizeConfig config) {
-        return Text.literal("Frustum Visibility Cache: " + enabledState(config.frustumCacheEnabled));
-    }
-
-    private static Text skyColorCacheText(DapotimizeConfig config) {
-        return Text.literal("Sky Color Cache: " + enabledState(config.skyColorCacheEnabled));
-    }
-
     private static Text particleBudgetEnabledText(DapotimizeConfig config) {
         return Text.literal("Pembatas Partikel: " + enabledState(config.particleBudgetEnabled));
     }
@@ -137,9 +119,7 @@ public final class DapotimizeConfigScreen extends Screen {
 
     private static int nextValue(int current, int[] values) {
         for (int i = 0; i < values.length; i++) {
-            if (values[i] == current) {
-                return values[(i + 1) % values.length];
-            }
+            if (values[i] == current) return values[(i + 1) % values.length];
         }
         return values[0];
     }

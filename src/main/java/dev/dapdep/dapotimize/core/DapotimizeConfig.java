@@ -11,8 +11,6 @@ public final class DapotimizeConfig {
     public boolean entityOcclusionCullingEnabled;
     public int entityOcclusionMaxDistance = DEFAULT_ENTITY_OCCLUSION_MAX_DISTANCE;
     public int entityOcclusionChecksPerTick = DEFAULT_ENTITY_OCCLUSION_CHECKS_PER_TICK;
-    public boolean frustumCacheEnabled = true;
-    public boolean skyColorCacheEnabled = true;
     public boolean particleBudgetEnabled = true;
     public int particleBudgetPerTick = DEFAULT_PARTICLE_BUDGET_PER_TICK;
 }

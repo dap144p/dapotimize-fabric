@@ -4,11 +4,12 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "dapotimize-refmap.json",
   "client": [
-    "ParticleManagerMixin",
-    "BlockEntityRenderDispatcherMixin",
+    "MinecraftClientFrameMixin",
     "EntityRenderDispatcherMixin",
-    "FrustumVisibilityMixin",
-    "ClientWorldSkyColorMixin"
+    "BlockEntityRenderDispatcherMixin",
+    "ParticleManagerMixin",
+    "InGameHudTimingMixin",
+    "ScreenTimingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

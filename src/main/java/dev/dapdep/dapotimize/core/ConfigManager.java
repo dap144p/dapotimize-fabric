@@ -40,30 +40,12 @@ public final class ConfigManager {
                 DapotimizeConfig loaded = GSON.fromJson(stored, DapotimizeConfig.class);
                 config = loaded == null ? defaults : loaded;
 
-                if (!stored.has("blockEntityCullingEnabled")) {
-                    config.blockEntityCullingEnabled = defaults.blockEntityCullingEnabled;
-                }
-                if (!stored.has("blockEntityRenderDistance")) {
-                    config.blockEntityRenderDistance = defaults.blockEntityRenderDistance;
-                }
-                if (!stored.has("entityOcclusionCullingEnabled")) {
-                    config.entityOcclusionCullingEnabled = defaults.entityOcclusionCullingEnabled;
-                }
-                if (!stored.has("entityOcclusionMaxDistance")) {
-                    config.entityOcclusionMaxDistance = defaults.entityOcclusionMaxDistance;
-                }
-                if (!stored.has("entityOcclusionChecksPerTick")) {
-                    config.entityOcclusionChecksPerTick = defaults.entityOcclusionChecksPerTick;
-                }
-                if (!stored.has("frustumCacheEnabled")) {
-                    config.frustumCacheEnabled = defaults.frustumCacheEnabled;
-                }
-                if (!stored.has("skyColorCacheEnabled")) {
-                    config.skyColorCacheEnabled = defaults.skyColorCacheEnabled;
-                }
-                if (!stored.has("particleBudgetEnabled")) {
-                    config.particleBudgetEnabled = defaults.particleBudgetEnabled;
-                }
+                if (!stored.has("blockEntityCullingEnabled")) config.blockEntityCullingEnabled = defaults.blockEntityCullingEnabled;
+                if (!stored.has("blockEntityRenderDistance")) config.blockEntityRenderDistance = defaults.blockEntityRenderDistance;
+                if (!stored.has("entityOcclusionCullingEnabled")) config.entityOcclusionCullingEnabled = defaults.entityOcclusionCullingEnabled;
+                if (!stored.has("entityOcclusionMaxDistance")) config.entityOcclusionMaxDistance = defaults.entityOcclusionMaxDistance;
+                if (!stored.has("entityOcclusionChecksPerTick")) config.entityOcclusionChecksPerTick = defaults.entityOcclusionChecksPerTick;
+                if (!stored.has("particleBudgetEnabled")) config.particleBudgetEnabled = defaults.particleBudgetEnabled;
                 if (!stored.has("particleBudgetPerTick") || legacyProfileConfig) {
                     config.particleBudgetPerTick = DapotimizeConfig.DEFAULT_PARTICLE_BUDGET_PER_TICK;
                 }
