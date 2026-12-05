@@ -6,7 +6,13 @@ The project focuses on independent client optimizations, compatibility, and perf
 
 **Dapotimize does not change options.txt or Minecraft video/game options.** Render distance, simulation distance, graphics, clouds, shadows, biome blending, entity distance, and vanilla particle mode stay under the player's control. Low End and Stress Test presets should be maintained externally, for example as separate MJ Launcher options.txt files.
 
-## Alpha 0.1.0-alpha.12
+## Alpha 0.1.0-alpha.13
+
+### Alpha.13 render-stability update
+
+- The same-frame Frustum cache now stores only positive (`visible`) Box-based results. Negative results always run through Minecraft's vanilla Frustum test.
+- The cache now disables itself after two qualifying frames with at least 128 checks per frame and less than a 5% hit rate, reducing overhead when a workload has little cache reuse.
+- Diagnostics and documentation now describe this accurately as a bounding-box visibility cache; it does not replace chunk-section culling or the vanilla renderer.
 
 ### Alpha.12 hotfix
 
@@ -17,7 +23,7 @@ The project focuses on independent client optimizations, compatibility, and perf
 | Module | Current behavior |
 | --- | --- |
 | Rendering Optimizer | Configurable block-entity visual culling (enabled by default, 40-block default distance). Block entities continue to exist, update, and synchronize normally. |
-| World Optimizer | Uses a bounded same-frame cache for repeated vanilla frustum checks with exactly equal bounding-box coordinates, plus exact-input reuse for repeated sky-color queries in the same render frame. |
+| World Optimizer | Uses a bounded same-frame cache only for repeated positive Box-based vanilla frustum results, plus exact-input reuse for repeated sky-color queries in the same render frame. |
 | Entity Optimizer | Optional, conservative occlusion culling for non-player living entities fully hidden behind opaque full-cube blocks. It is off by default and uses a bounded per-tick query budget. |
 | Memory Optimizer | Uses fixed-size timing buffers and primitive-coordinate visibility-cache entries; reports JVM heap use without forced garbage collection. |
 | Particle Optimizer | Enforces a bounded client particle-spawn budget per tick without changing the vanilla particle-mode option. |
@@ -29,9 +35,9 @@ Tick and Loading modules remain reserved for future internal optimizations. Enti
 
 | Target area | Current Alpha coverage | Boundary |
 | --- | --- | --- |
-| 1. Rendering | Distant block-entity visual culling, cached vanilla frustum checks, and exact-input sky-color result reuse within a render frame. | No replacement renderer or GPU backend. |
+| 1. Rendering | Distant block-entity visual culling, positive-only Box frustum-result reuse, and exact-input sky-color result reuse within a render frame. | No replacement renderer or GPU backend. |
 | 2. Chunk Rendering | Player-selected render distance and vanilla chunk meshing/upload scheduling are retained. | Dapotimize does not change chunk-distance options. |
-| 3. Chunk Culling | Bounded same-frame cache for repeated vanilla frustum checks, with six primitive coordinates per cache entry. | Vanilla section-occlusion graph and Frustum.isVisible remain authoritative on cache misses and bypass paths. |
+| 3. Chunk Culling | Chunk-section culling remains vanilla; the optional cache applies only to repeated positive Box-based frustum checks. | No custom section-occlusion graph, chunk visibility rewrite, or chunk-section culling mixin. |
 | 4. Entity Rendering | Optional conservative occlusion culling for non-player living entities completely hidden behind opaque full cubes. | No entity distance scaling, tick suppression, or player culling. |
 | 5. Entity Ticking | No custom entity-tick changes. | AI, collision, and authoritative entity ticking remain vanilla/server controlled. |
 | 6. Block Entity | Client visuals beyond the configured distance (40 blocks by default) are culled when the option is enabled. | Block entities still exist, update, and synchronize normally. |
@@ -42,11 +48,11 @@ Tick and Loading modules remain reserved for future internal optimizations. Enti
 | 11. UI Rendering | UI remains vanilla and is included in the overall client render workload. | No HUD elements or chat updates are suppressed. |
 | 12. Networking | No custom packet behavior. | Packets are not dropped, delayed, or rewritten; server networking remains authoritative. |
 
-### Chunk visibility cache
+### Bounding-box Frustum cache
 
-The visibility cache keys bounding boxes by their exact six coordinates, so distinct Box instances with identical bounds can reuse a result. It stores those six coordinates as primitive values rather than retaining Box references. It is frame-scoped, limited to a fixed 1024-entry table with at most eight probes per lookup/insert, and invalidated when the Frustum changes position, coverage offset, or projection matrices. It runs only on the render thread and activates automatically when no known incompatible renderer/culling mod is detected. It automatically disables after five consecutive frames with at least 256 checks per frame and less than a 1% cache-hit rate.
+The optional cache applies to `Frustum.isVisible(Box)` calls used by bounding-box visibility checks. It is not a chunk-section culling implementation: Minecraft's section-occlusion graph and chunk-section intersection checks remain untouched. Keys use the exact six Box coordinates, are scoped to one render frame and one Frustum instance, and are stored as primitive values in a fixed 1024-entry table with at most eight probes.
 
-The cache is bypassed when Sodium, Iris, ImmediatelyFast, EntityCulling, MoreCulling, Canvas, VulkanMod, or OptiFabric is detected. The ordinary Minecraft frustum test remains authoritative on cache misses and whenever the cache is bypassed. This optimization only avoids repeated checks of exactly equal Box bounds; it does not change section visibility, occlusion data, or guarantee a measurable FPS gain.
+For rendering safety, the cache stores only `visible` results. A negative result is never reused and always falls through to Minecraft's vanilla frustum calculation. The cache is render-thread-only, invalidated when the active Frustum changes, and bypassed when Sodium, Iris, ImmediatelyFast, EntityCulling, MoreCulling, Canvas, VulkanMod, or OptiFabric is detected. It automatically disables after two consecutive frames with at least 128 checks per frame and less than a 5% hit rate. This cache is deliberately conservative; it does not guarantee a measurable FPS gain.
 
 ### Sky-color micro-cache
 
@@ -64,7 +70,7 @@ The screen currently exposes:
 - `entityOcclusionCullingEnabled`: enable or disable conservative living-entity occlusion culling (default off; it never suppresses player entities or entity ticking).
 - `entityOcclusionMaxDistance`: maximum occlusion-check distance (default 48 blocks; configurable from 16 to 64).
 - `entityOcclusionChecksPerTick`: maximum new entity visibility checks per client tick (default 2; configurable from 1 to 8). Each check samples seven points and only hides the entity when every ray hits an opaque full-cube block.
-- `frustumCacheEnabled`: enable or disable the bounded same-frame vanilla frustum visibility cache (default enabled; known renderer conflicts still bypass it).
+- `frustumCacheEnabled`: enable or disable the bounded same-frame positive-only Box visibility cache (default enabled; negative results always use vanilla checks and known renderer conflicts still bypass it).
 - `skyColorCacheEnabled`: enable or disable exact-input sky-color reuse within the current frame (default enabled; Polytone still bypasses it).
 - `particleBudgetEnabled`: enable or disable Dapotimize's per-tick particle limiter (default enabled).
 - `particleBudgetPerTick`: maximum number of new client particles per client tick (default 450, configurable from 100 to 5000). A value of 0 blocks new particles while the limiter is enabled.
@@ -79,7 +85,7 @@ Older profile keys and saved video-option snapshots are discarded on the next co
     /dapotimize status
     /dapotimize reload
 
-The status command reports client tick timings, world-render-phase timings, chunk visibility-cache state and hit rate, entity-occlusion checks and render calls skipped, distant block-entity visuals culled, particle budget, JVM heap use, and detected compatibility mods. World-render timings are not whole-frame timings and must not be interpreted as FPS.
+The status command reports client tick timings, world-render-phase timings, bounding-box visibility-cache state and hit rate, entity-occlusion checks and render calls skipped, distant block-entity visuals culled, particle budget, JVM heap use, and detected compatibility mods. World-render timings are not whole-frame timings and must not be interpreted as FPS.
 
 ## Build
 
@@ -95,7 +101,7 @@ The remapped mod JAR uses this filename pattern:
 
 Example:
 
-    dapotimize-fabric-0.1.0-alpha.12-1.21.8.jar
+    dapotimize-fabric-0.1.0-alpha.13-1.21.8.jar
 
 GitHub Actions builds the mod on pushes to main and pull requests, then uploads the remapped JAR as a workflow artifact.
 
@@ -105,7 +111,7 @@ GitHub Actions builds the mod on pushes to main and pull requests, then uploads 
 - Dapotimize is client-only. Server-authoritative AI, collision, block updates, lighting propagation, and networking are not modified.
 - Dapotimize leaves Minecraft settings and options.txt untouched.
 - Mod Menu configuration is optional; without Mod Menu, Dapotimize uses the saved JSON config and default values.
-- The frustum cache is deliberately narrow: exact Box coordinate equality, same Frustum, same frame, render thread only. It does not replace Minecraft's section visibility graph or frustum calculation.
+- The Frustum cache is deliberately narrow: exact Box coordinate equality, same Frustum, same frame, render thread only, and positive results only. It does not replace Minecraft's section visibility graph, chunk-section intersection checks, or vanilla frustum calculation.
 - The cache is bypassed for the listed renderer/culling mods. Unknown renderer replacements may need separate compatibility validation.
 - Block-entity culling affects visuals only and does not remove block entities or their updates.
 - Entity occlusion culling is opt-in and only targets non-player living entities between 6 blocks and the configured maximum distance. It uses seven sample rays and hides an entity only when all seven hit opaque full-cube blocks; uncertain cases fail open and render normally.
