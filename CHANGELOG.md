@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0-alpha.12 — Minecraft 1.21.8
+
+### Fixed
+- Fixed `FrustumVisibilityMixin` callback signature for `Frustum.coverBoxAroundSetPosition(int)`, which returns a `Frustum` instance.
+- Resolved the `InvalidInjectionException` that prevented the client from finishing render initialization with Alpha.11.
+
+### Changed
+- Updated the mod version to 0.1.0-alpha.12. No optimization behavior or configuration defaults were changed.
+
+### Compatibility
+- Preserved the existing frustum cache logic and vanilla fallback behavior. This fix only corrects the Mixin callback descriptor.
+- Build success does not replace a runtime launch test in MJ Launcher / LTW.
+
 ## 0.1.0-alpha.11 — Minecraft 1.21.8
 
 ### Added

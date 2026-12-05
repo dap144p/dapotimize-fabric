@@ -6,7 +6,11 @@ The project focuses on independent client optimizations, compatibility, and perf
 
 **Dapotimize does not change options.txt or Minecraft video/game options.** Render distance, simulation distance, graphics, clouds, shadows, biome blending, entity distance, and vanilla particle mode stay under the player's control. Low End and Stress Test presets should be maintained externally, for example as separate MJ Launcher options.txt files.
 
-## Alpha 0.1.0-alpha.11
+## Alpha 0.1.0-alpha.12
+
+### Alpha.12 hotfix
+
+- Fixed the Frustum coverage mixin callback descriptor to match the non-void `coverBoxAroundSetPosition` return type. This resolves the startup/render-thread mixin application crash reported with Alpha.11.
 
 ### Active optimization modules
 
@@ -91,7 +95,7 @@ The remapped mod JAR uses this filename pattern:
 
 Example:
 
-    dapotimize-fabric-0.1.0-alpha.11-1.21.8.jar
+    dapotimize-fabric-0.1.0-alpha.12-1.21.8.jar
 
 GitHub Actions builds the mod on pushes to main and pull requests, then uploads the remapped JAR as a workflow artifact.
 
