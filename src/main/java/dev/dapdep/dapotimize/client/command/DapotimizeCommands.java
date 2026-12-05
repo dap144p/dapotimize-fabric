@@ -41,7 +41,7 @@ public final class DapotimizeCommands {
     }
 
     private static int status() {
-        feedback("Dapotimize 0.1.0-alpha.14 | Automatic optimizations");
+        feedback("Dapotimize 0.1.0-alpha.15 | Automatic optimizations");
         feedback("Client tick: " + PerformanceMonitor.tickSummary());
         feedback("World render phase: " + PerformanceMonitor.worldRenderSummary());
         feedback(FrustumVisibilityCache.status());
