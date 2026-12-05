@@ -6,13 +6,14 @@ The project focuses on independent client optimizations, compatibility, and perf
 
 **Dapotimize does not change options.txt or Minecraft video/game options.** Render distance, simulation distance, graphics, clouds, shadows, biome blending, entity distance, and vanilla particle mode stay under the player's control. Low End and Stress Test presets should be maintained externally, for example as separate MJ Launcher options.txt files.
 
-## Alpha 0.1.0-alpha.16
+## Alpha 0.1.0-alpha.17
 
-### Render diagnostics and cache cleanup
+### Split frame diagnostics
 
 - Removed the same-frame Frustum visibility cache and sky-color micro-cache after Alpha.15 MJ/LTW measurements reported zero cache hits for both paths.
 - Removed their mixins and configuration toggles. Existing Alpha.15 config files remain readable; obsolete cache keys are ignored and omitted on the next save.
-- Added rolling 120-frame CPU-side timing samples for the main Minecraft client render loop, world-render phase, entity renderer, block-entity renderer, particle renderer, in-game HUD, and active screen.
+- Added rolling 120-frame CPU-side timing samples for the main Minecraft client render loop, GameRenderer, Window.swapBuffers, world-render phase, entity renderer, block-entity renderer, particle renderer, in-game HUD, and active screen.
+- Added a remaining-frame-work estimate after subtracting GameRenderer and Window.swapBuffers from the main render-loop duration.
 - Added last-frame renderer invocation counts and current-tick accepted/rejected particle-spawn counters.
 - Per-component timers are nested inside the wider render loop. Do not add their timings together; they are not GPU timer-query measurements or direct FPS readings.
 - Vanilla/Indigo rendering, chunk-section visibility, gameplay logic, and player-selected Minecraft settings remain unchanged.
@@ -70,7 +71,7 @@ Alpha.15 does not override the Dynamic Transforms UBO capacity. Minecraft uses i
 
 ### Render diagnostics
 
-The main timer wraps `MinecraftClient.render(boolean)`. Separate CPU-side timers wrap entity, block-entity, particle, in-game HUD, and active-screen render methods. Fabric world-render events continue to measure the world-render phase.
+The main timer wraps `MinecraftClient.render(boolean)`. Separate CPU-side timers wrap `GameRenderer.render()`, `Window.swapBuffers()`, entity, block-entity, particle, in-game HUD, and active-screen render methods. Fabric world-render events continue to measure the world-render phase. Remaining frame work is calculated per frame as the main render-loop duration minus the GameRenderer and Window.swapBuffers durations; it includes everything else in that method and is not a pure CPU-work or GPU measurement.
 
 Samples use fixed-size rolling arrays with a 120-frame window. The status command calculates average and p95 from a reusable fixed-size sorting buffer. Component timings are nested inside the broader frame/world-render work; do not sum them. The main render-loop timer is wall-clock time and may include driver or frame-pacing waits. It is not a GPU timer query or a substitute for an FPS counter. Per-call timing adds some diagnostic overhead, particularly in scenes with many entity render calls.
 
@@ -97,7 +98,7 @@ Older profile keys and saved video-option snapshots are discarded on the next co
     /dapotimize status
     /dapotimize reload
 
-The status command reports main render-loop timings, world-render timings, per-component entity/block-entity/particle/HUD/screen timings, last-frame invocation counts, client tick timings, entity-occlusion checks, block entities culled, particle budget activity, JVM heap use, and detected compatibility mods. Render-loop values are CPU-side wall time, not GPU timer-query results or direct FPS.
+The status command reports main render-loop, GameRenderer, Window.swapBuffers, and remaining-frame-work timings, followed by world-render timings, per-component entity/block-entity/particle/HUD/screen timings, last-frame invocation counts, client tick timings, entity-occlusion checks, block entities culled, particle budget activity, JVM heap use, and detected compatibility mods. Render-loop values are CPU-side wall time, not GPU timer-query results or direct FPS.
 
 ## Build
 
@@ -113,7 +114,7 @@ The remapped mod JAR uses this filename pattern:
 
 Example:
 
-    dapotimize-fabric-0.1.0-alpha.16-1.21.8.jar
+    dapotimize-fabric-0.1.0-alpha.17-1.21.8.jar
 
 GitHub Actions builds the mod on pushes to main and pull requests, then uploads the remapped JAR as a workflow artifact.
 
