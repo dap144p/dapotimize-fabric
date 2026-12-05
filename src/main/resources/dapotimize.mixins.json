@@ -5,6 +5,8 @@
   "refmap": "dapotimize-refmap.json",
   "client": [
     "MinecraftClientFrameMixin",
+    "GameRendererTimingMixin",
+    "WindowSwapBuffersTimingMixin",
     "EntityRenderDispatcherMixin",
     "BlockEntityRenderDispatcherMixin",
     "ParticleManagerMixin",
