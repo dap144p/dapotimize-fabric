@@ -7,8 +7,7 @@ import dev.dapdep.dapotimize.modules.blockentity.BlockEntityOptimizer;
 import dev.dapdep.dapotimize.modules.compatibility.CompatibilityLayer;
 import dev.dapdep.dapotimize.modules.entity.EntityOcclusionOptimizer;
 import dev.dapdep.dapotimize.modules.memory.MemoryOptimizer;
-import dev.dapdep.dapotimize.modules.rendering.SkyColorCache;
-import dev.dapdep.dapotimize.modules.world.FrustumVisibilityCache;
+import dev.dapdep.dapotimize.modules.particle.ParticleOptimizer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.minecraft.client.MinecraftClient;
@@ -33,24 +32,34 @@ public final class DapotimizeCommands {
 
     private static int reload() {
         ConfigManager.reload();
-        FrustumVisibilityCache.reset();
-        SkyColorCache.reset();
         EntityOcclusionOptimizer.reset();
         feedback("Dapotimize configuration reloaded.");
         return 1;
     }
 
     private static int status() {
-        feedback("Dapotimize 0.1.0-alpha.15 | Automatic optimizations");
-        feedback("Client tick: " + PerformanceMonitor.tickSummary());
+        feedback("Dapotimize 0.1.0-alpha.16 | Automatic optimizations");
+        feedback("Render loop: " + PerformanceMonitor.frameSummary());
         feedback("World render phase: " + PerformanceMonitor.worldRenderSummary());
-        feedback(FrustumVisibilityCache.status());
-        feedback(SkyColorCache.status());
+        feedback("Entity render: " + PerformanceMonitor.entityRenderSummary()
+            + " | last frame calls: " + PerformanceMonitor.lastEntityRenderCalls());
+        feedback("Block entity render: " + PerformanceMonitor.blockEntityRenderSummary()
+            + " | last frame calls: " + PerformanceMonitor.lastBlockEntityRenderCalls());
+        feedback("Particle render: " + PerformanceMonitor.particleRenderSummary()
+            + " | last frame passes: " + PerformanceMonitor.lastParticleRenderPasses());
+        feedback("HUD render: " + PerformanceMonitor.hudRenderSummary()
+            + " | last frame calls: " + PerformanceMonitor.lastHudRenderCalls());
+        feedback("Screen render: " + PerformanceMonitor.screenRenderSummary()
+            + " | last frame calls: " + PerformanceMonitor.lastScreenRenderCalls());
+        feedback("Client tick: " + PerformanceMonitor.tickSummary());
         feedback(EntityOcclusionOptimizer.status());
-        feedback("Block entities culled: " + BlockEntityOptimizer.culledThisSession());
-        feedback("Particle budget: " + ConfigManager.get().particleBudgetPerTick + " new particles/tick.");
+        feedback("Block entities culled this session: " + BlockEntityOptimizer.culledThisSession());
+        feedback("Particle budget this tick: " + ParticleOptimizer.spawnedThisTick() + " accepted, "
+            + ParticleOptimizer.rejectedThisTick() + " rejected (limit "
+            + ConfigManager.get().particleBudgetPerTick + ").");
         feedback("Heap: " + MemoryOptimizer.heapSummary());
         feedback("Compatibility: " + CompatibilityLayer.summary());
+        feedback("Note: render-loop timings are CPU-side wall time, not GPU time or direct FPS.");
         return 1;
     }
 

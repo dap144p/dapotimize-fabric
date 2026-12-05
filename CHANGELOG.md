@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.0-alpha.16 — Minecraft 1.21.8
+
+### Removed
+- Removed the same-frame Frustum visibility cache and sky-color micro-cache after Alpha.15 MJ/LTW measurements reported zero cache hits for both.
+- Removed their mixins, configuration toggles, cache classes, and compatibility bypass checks. Existing config JSON remains backward-readable; obsolete keys are ignored and omitted on save.
+
+### Added
+- Added fixed-size rolling 120-frame timing samples around the main Minecraft client render loop.
+- Added CPU-side timing and last-frame invocation counts for entity, block-entity, particle, in-game HUD, and active-screen rendering.
+- Added accepted/rejected particle-spawn counters for the current client tick.
+- Expanded `/dapotimize status` with render-loop, world-render, component-render, client-tick, and particle-budget measurements.
+
+### Changed
+- Updated the Mod Menu screen to remove the two cache toggles that no longer control active features.
+- Kept Minecraft's vanilla Frustum and chunk-section visibility behavior authoritative; no custom section-culling graph or replacement renderer was added.
+- Updated the mod and in-game status version to 0.1.0-alpha.16.
+
+### Compatibility
+- Component timers are nested measurements inside the wider render loop; do not sum them. They measure CPU-side elapsed time and are not GPU timer queries.
+- Renderer, model transforms, chunk-section visibility, gameplay behavior, networking, and player-selected Minecraft settings remain under vanilla/mod ownership.
+- No FPS gain is claimed from this diagnostic release; runtime comparison in MJ Launcher + LTW is required before selecting the next performance patch.
+
+
 ## 0.1.0-alpha.15 — Minecraft 1.21.8
 
 ### Removed
