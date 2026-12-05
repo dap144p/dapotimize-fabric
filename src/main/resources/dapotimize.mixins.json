@@ -8,7 +8,6 @@
     "BlockEntityRenderDispatcherMixin",
     "EntityRenderDispatcherMixin",
     "FrustumVisibilityMixin",
-    "DynamicUniformsCapacityMixin",
     "ClientWorldSkyColorMixin"
   ],
   "injectors": {
