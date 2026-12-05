@@ -6,7 +6,13 @@ The project focuses on independent client optimizations, compatibility, and perf
 
 **Dapotimize does not change options.txt or Minecraft video/game options.** Render distance, simulation distance, graphics, clouds, shadows, biome blending, entity distance, and vanilla particle mode stay under the player's control. Low End and Stress Test presets should be maintained externally, for example as separate MJ Launcher options.txt files.
 
-## Alpha 0.1.0-alpha.13
+## Alpha 0.1.0-alpha.14
+
+### Alpha.14 Dynamic Transforms UBO update
+
+- Increased Minecraft 1.21.8 `DynamicUniforms` initial transform-buffer capacity from 2 to 256 entries, matching the highest capacity reached in the submitted runtime log.
+- This avoids the observed sequence of repeated buffer growth during the same workload. Vanilla can still grow the buffer if a frame needs more than 256 entries.
+- This reduces buffer-resize churn only; it does not reduce the number of entities, model draws, or GPU work.
 
 ### Alpha.13 render-stability update
 
@@ -22,7 +28,7 @@ The project focuses on independent client optimizations, compatibility, and perf
 
 | Module | Current behavior |
 | --- | --- |
-| Rendering Optimizer | Configurable block-entity visual culling (enabled by default, 40-block default distance). Block entities continue to exist, update, and synchronize normally. |
+| Rendering Optimizer | Configurable block-entity visual culling (enabled by default, 40-block default distance) and a 256-entry initial Dynamic Transforms UBO capacity. Block entities continue to exist, update, and synchronize normally. |
 | World Optimizer | Uses a bounded same-frame cache only for repeated positive Box-based vanilla frustum results, plus exact-input reuse for repeated sky-color queries in the same render frame. |
 | Entity Optimizer | Optional, conservative occlusion culling for non-player living entities fully hidden behind opaque full-cube blocks. It is off by default and uses a bounded per-tick query budget. |
 | Memory Optimizer | Uses fixed-size timing buffers and primitive-coordinate visibility-cache entries; reports JVM heap use without forced garbage collection. |
@@ -47,6 +53,10 @@ Tick and Loading modules remain reserved for future internal optimizations. Enti
 | 10. Game Logic | Client tick timing diagnostics only. | Block updates, collision, simulation distance, and server game logic are not skipped or rewritten. |
 | 11. UI Rendering | UI remains vanilla and is included in the overall client render workload. | No HUD elements or chat updates are suppressed. |
 | 12. Networking | No custom packet behavior. | Packets are not dropped, delayed, or rewritten; server networking remains authoritative. |
+
+### Dynamic Transforms UBO preallocation
+
+Minecraft 1.21.8 initializes the Dynamic Transforms UBO with a capacity of two entries. On the submitted MJ Launcher log, the buffer grew repeatedly through 4, 8, 16, 32, 64, 128, and 256 while entering a busy server area. Alpha.14 changes only the initial capacity to 256 through a constructor constant modifier. This aims to avoid those repeated allocations for workloads up to that observed capacity. The vanilla storage can still grow if a frame needs more than 256 entries. The change does not cap, skip, or replace entity rendering and does not guarantee a higher sustained FPS.
 
 ### Bounding-box Frustum cache
 
@@ -101,7 +111,7 @@ The remapped mod JAR uses this filename pattern:
 
 Example:
 
-    dapotimize-fabric-0.1.0-alpha.13-1.21.8.jar
+    dapotimize-fabric-0.1.0-alpha.14-1.21.8.jar
 
 GitHub Actions builds the mod on pushes to main and pull requests, then uploads the remapped JAR as a workflow artifact.
 
