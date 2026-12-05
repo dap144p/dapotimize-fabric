@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0-alpha.15 — Minecraft 1.21.8
+
+### Removed
+- Reverted the Alpha.14 Dynamic Transforms UBO preallocation experiment and removed its constructor constant mixin.
+- Restored Minecraft's vanilla initial allocation and buffer growth behavior. The latest MJ Launcher log showed the preallocated 256-entry capacity still grew to 512 in OneBlock.
+
+### Changed
+- Updated the mod and in-game status version to 0.1.0-alpha.15.
+
+### Compatibility
+- Entity rendering, model transforms, chunk visibility, gameplay behavior, and player-selected Minecraft settings remain under vanilla control.
+- This rollback removes the larger forced initial allocation; it does not claim to resolve the separate sustained FPS issue without a new runtime test.
+
 ## 0.1.0-alpha.14 — Minecraft 1.21.8
 
 ### Changed
