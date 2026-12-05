@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.0-alpha.17 — Minecraft 1.21.8
+
+### Added
+- Added separate CPU-side timing for `GameRenderer.render()` and `Window.swapBuffers()`.
+- Added a remaining-frame-work estimate derived from total client render time minus the two measured intervals.
+- Expanded `/dapotimize status` to show the split timings alongside existing world and component measurements.
+
+### Compatibility
+- This is a diagnostic-only update. It does not change rendering decisions, culling behavior, gameplay ticks, buffer allocation, or player settings.
+- All measurements are CPU-side wall-clock durations. Window-swap time can include platform/driver synchronization; remaining frame work is a residual, not a direct GPU measurement or FPS reading.
+- No performance increase is claimed; the split is intended to identify the next bottleneck before changing rendering behavior.
+
 ## 0.1.0-alpha.16 — Minecraft 1.21.8
 
 ### Removed

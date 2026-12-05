@@ -38,8 +38,11 @@ public final class DapotimizeCommands {
     }
 
     private static int status() {
-        feedback("Dapotimize 0.1.0-alpha.16 | Automatic optimizations");
+        feedback("Dapotimize 0.1.0-alpha.17 | Automatic optimizations");
         feedback("Render loop: " + PerformanceMonitor.frameSummary());
+        feedback("Game renderer: " + PerformanceMonitor.gameRendererSummary());
+        feedback("Window swap: " + PerformanceMonitor.windowSwapSummary());
+        feedback("Remaining frame work: " + PerformanceMonitor.remainingFrameSummary());
         feedback("World render phase: " + PerformanceMonitor.worldRenderSummary());
         feedback("Entity render: " + PerformanceMonitor.entityRenderSummary()
             + " | last frame calls: " + PerformanceMonitor.lastEntityRenderCalls());

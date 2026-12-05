@@ -7,6 +7,9 @@ public final class PerformanceMonitor {
     private static final double[] TICK_SAMPLES = new double[CAPACITY];
     private static final double[] WORLD_RENDER_SAMPLES = new double[CAPACITY];
     private static final double[] FRAME_SAMPLES = new double[CAPACITY];
+    private static final double[] GAME_RENDERER_SAMPLES = new double[CAPACITY];
+    private static final double[] WINDOW_SWAP_SAMPLES = new double[CAPACITY];
+    private static final double[] REMAINING_FRAME_SAMPLES = new double[CAPACITY];
     private static final double[] ENTITY_RENDER_SAMPLES = new double[CAPACITY];
     private static final double[] BLOCK_ENTITY_RENDER_SAMPLES = new double[CAPACITY];
     private static final double[] PARTICLE_RENDER_SAMPLES = new double[CAPACITY];
@@ -17,6 +20,8 @@ public final class PerformanceMonitor {
     private static long tickStartNanos;
     private static long worldRenderStartNanos;
     private static long frameStartNanos;
+    private static long gameRendererNanos;
+    private static long windowSwapNanos;
     private static long entityRenderNanos;
     private static long blockEntityRenderNanos;
     private static long particleRenderNanos;
@@ -78,6 +83,8 @@ public final class PerformanceMonitor {
         particleRenderNanos = 0L;
         hudRenderNanos = 0L;
         screenRenderNanos = 0L;
+        gameRendererNanos = 0L;
+        windowSwapNanos = 0L;
         entityRenderCalls = 0;
         blockEntityRenderCalls = 0;
         particleRenderPasses = 0;
@@ -91,7 +98,12 @@ public final class PerformanceMonitor {
             return;
         }
 
-        FRAME_SAMPLES[frameIndex] = toMillis(System.nanoTime() - frameStartNanos);
+        long frameNanos = System.nanoTime() - frameStartNanos;
+        FRAME_SAMPLES[frameIndex] = toMillis(frameNanos);
+        GAME_RENDERER_SAMPLES[frameIndex] = toMillis(gameRendererNanos);
+        WINDOW_SWAP_SAMPLES[frameIndex] = toMillis(windowSwapNanos);
+        REMAINING_FRAME_SAMPLES[frameIndex] = toMillis(Math.max(0L,
+            frameNanos - gameRendererNanos - windowSwapNanos));
         ENTITY_RENDER_SAMPLES[frameIndex] = toMillis(entityRenderNanos);
         BLOCK_ENTITY_RENDER_SAMPLES[frameIndex] = toMillis(blockEntityRenderNanos);
         PARTICLE_RENDER_SAMPLES[frameIndex] = toMillis(particleRenderNanos);
@@ -108,6 +120,22 @@ public final class PerformanceMonitor {
         frameCount = Math.min(frameCount + 1, CAPACITY);
         frameStartNanos = 0L;
         frameActive = false;
+    }
+
+    public static long beginGameRenderer() {
+        return frameActive ? System.nanoTime() : 0L;
+    }
+
+    public static void endGameRenderer(long startedAt) {
+        if (frameActive && startedAt > 0L) gameRendererNanos += System.nanoTime() - startedAt;
+    }
+
+    public static long beginWindowSwap() {
+        return frameActive ? System.nanoTime() : 0L;
+    }
+
+    public static void endWindowSwap(long startedAt) {
+        if (frameActive && startedAt > 0L) windowSwapNanos += System.nanoTime() - startedAt;
     }
 
     public static long beginEntityRender() {
@@ -163,6 +191,9 @@ public final class PerformanceMonitor {
     public static String tickSummary() { return summary(TICK_SAMPLES, tickCount); }
     public static String worldRenderSummary() { return summary(WORLD_RENDER_SAMPLES, renderCount); }
     public static String frameSummary() { return summary(FRAME_SAMPLES, frameCount); }
+    public static String gameRendererSummary() { return summary(GAME_RENDERER_SAMPLES, frameCount); }
+    public static String windowSwapSummary() { return summary(WINDOW_SWAP_SAMPLES, frameCount); }
+    public static String remainingFrameSummary() { return summary(REMAINING_FRAME_SAMPLES, frameCount); }
     public static String entityRenderSummary() { return summary(ENTITY_RENDER_SAMPLES, frameCount); }
     public static String blockEntityRenderSummary() { return summary(BLOCK_ENTITY_RENDER_SAMPLES, frameCount); }
     public static String particleRenderSummary() { return summary(PARTICLE_RENDER_SAMPLES, frameCount); }
